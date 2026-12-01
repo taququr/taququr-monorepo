@@ -6,6 +6,7 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "dev:portfolio-taququr": "turbo dev --filter=portfolio-taququr",
+    "dev:landing-page-taququr": "turbo dev --filter=landing-page-taququr",
     "lint": "turbo run lint",
     "check-types": "turbo run check-types",
     "typegen": "turbo run typegen --filter=portfolio-taququr"
@@ -20,8 +21,14 @@
   },
   "devEngines": {
     "packageManager": [
-      { "name": "bun", "version": ">=1.0.0" },
-      { "name": "npm", "version": ">=9.0.0" }
+      {
+        "name": "bun",
+        "version": ">=1.0.0"
+      },
+      {
+        "name": "npm",
+        "version": ">=9.0.0"
+      }
     ]
   },
   "workspaces": [

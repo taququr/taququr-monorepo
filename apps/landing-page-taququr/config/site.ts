@@ -1,0 +1,30 @@
+import type { SectionContent } from "@taququr/ui";
+
+/**
+ * Static content config for the landing page.
+ *
+ * This is the single source of truth for what renders in the page body:
+ * the order of `sections` controls the page order. Add, remove, or reorder
+ * a section here and the page updates — no component changes required.
+ *
+ * `Header` and `Footer` are *chrome* (rendered in the root layout), so they
+ * are intentionally not part of this config.
+ */
+export const sections: SectionContent[] = [
+  {
+    type: "hero",
+    badge: "New",
+    headline: "Your headline here",
+    subheadline: "Placeholder subheadline — replace me.",
+    ctas: [
+      { label: "Get started", href: "#cta", variant: "primary" },
+      { label: "Learn more", href: "#", variant: "secondary" },
+    ],
+  },
+  {
+    type: "cta",
+    headline: "Ready to start?",
+    subtext: "Placeholder subtext — replace me.",
+    buttons: [{ label: "Get started", href: "#", variant: "primary" }],
+  },
+];

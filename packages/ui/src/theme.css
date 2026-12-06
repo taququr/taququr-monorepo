@@ -115,14 +115,49 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
-@layer base {
-  /* html, body {
-    transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
-  } */
-  /* body {
-    @apply bg-background text-foreground;
+/* ------------------------------------------------------------------ */
+/* Header (Task 4) — mobile menu animations                             */
+/* ------------------------------------------------------------------ */
+
+@keyframes header-slide-in-right {
+  from {
+    transform: translateX(100%);
   }
-  html {
-    @apply font-sans;
-  } */
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes header-slide-in-bottom {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes header-fade-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@layer utilities {
+  .animate-header-slide-in-right {
+    animation: header-slide-in-right 0.2s ease-out;
+  }
+
+  .animate-header-slide-in-bottom {
+    animation: header-slide-in-bottom 0.3s ease-out;
+  }
+
+  .animate-header-fade-zoom {
+    animation: header-fade-zoom 0.15s ease-out;
+  }
 }

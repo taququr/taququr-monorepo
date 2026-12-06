@@ -33,6 +33,64 @@ export interface CtaContent {
 export type SectionContent = HeroContent | CtaContent;
 
 /**
+ * Header config (chrome) — Task 4.
+ *
+ * The `Header` component is rendered from the page layout (not from
+ * `config.sections`) and is driven entirely by a single `HeaderConfig`
+ * object: one component, every variant and behavior selected from config.
+ *
+ * The *type* lives here; the *instance* is authored in the app's config
+ * folder (e.g. `apps/landing-page-taququr/config/header.ts`) and passed to
+ * `<Header />` from the root layout.
+ */
+
+export interface HeaderLogo {
+  name: string;
+  href?: string;
+  image?: string;
+}
+
+export interface HeaderNavLink {
+  label: string;
+  href: string;
+}
+
+export interface HeaderAction {
+  label: string;
+  href: string;
+  variant?: "default" | "outline" | "secondary" | "ghost";
+}
+
+export interface DesktopHeaderConfig {
+  variant:
+    | "bar-full"
+    | "bar-contained"
+    | "pill"
+    | "rounded-card"
+    | "bar-floating"
+    | "logo-centered"
+    | "transparent"
+    | "border-only";
+  behavior?: "fixed" | "follow-user";
+}
+
+export interface MobileHeaderConfig {
+  pattern: "slide-in" | "sheet" | "dropdown";
+}
+
+export interface HeaderConfig {
+  /** Shared content (used by both desktop and mobile). */
+  logo: HeaderLogo;
+  navLinks: HeaderNavLink[];
+  actions?: HeaderAction[];
+  /** Render the theme toggle. Default false. */
+  showThemeToggle?: boolean;
+
+  desktop: DesktopHeaderConfig;
+  mobile: MobileHeaderConfig;
+}
+
+/**
  * Every section component accepts the full `SectionContent` union and narrows
  * on `content.type` internally. This keeps the registry a plain
  * `Record<SectionType, SectionComponent>` while still giving each component

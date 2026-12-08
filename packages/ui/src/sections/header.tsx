@@ -130,9 +130,9 @@ const DESKTOP_VARIANTS: Record<HeaderConfig["desktop"]["variant"], string> = {
 /** Inner content width classes for each desktop variant. */
 const DESKTOP_CONTENT: Record<HeaderConfig["desktop"]["variant"], string> = {
   "bar-full": "mx-auto w-full px-4 py-3",
-  "bar-contained": "mx-auto w-full max-w-6xl px-4 py-3",
+  "bar-contained": "mx-auto max-w-7xl px-4 py-3",
   "floating-card": "px-5 py-2.5",
-  "logo-centered": "mx-auto w-full max-w-7xl px-4 py-3",
+  "logo-centered": "mx-auto max-w-7xl px-4 py-3",
   transparent: "mx-auto w-full max-w-7xl px-4 py-3",
   "border-only": "mx-auto w-full max-w-7xl px-4 py-3",
 };
@@ -159,7 +159,7 @@ const MOBILE_PATTERNS: Record<"overlay" | "dropdown", { container: string; panel
   },
   dropdown: {
     container: "fixed inset-0 z-60",
-    panel: "fixed w-64 max-w-[80vw] rounded-xl border border-border bg-popover p-3 shadow-lg",
+    panel: "fixed w-64 max-w-[80vw] rounded-xl border border-border bg-popover shadow-lg",
   },
 };
 
@@ -178,9 +178,9 @@ const MOBILE_DROPDOWN_POSITIONS: Record<HeaderConfig["desktop"]["variant"], stri
 
 function Logo({ logo }: { logo: HeaderLogo }) {
   const content = logo.image ? (
-    <img src={logo.image} alt={logo.name} className="h-6 w-auto" />
+    <img src={logo.image} alt={logo.name} className="h-6 w-auto pr-4" />
   ) : (
-    <span className="text-base font-semibold tracking-tight">{logo.name}</span>
+    <span className="text-base font-semibold tracking-tight pr-4">{logo.name}</span>
   );
 
   if (logo.href) {
@@ -345,7 +345,7 @@ function MobileMenu({ config, activeId }: { config: HeaderConfig; activeId: stri
                       href={link.href}
                       onClick={close}
                       className={cn(
-                        "rounded-lg px-3 py-2 text-sm transition-colors",
+                        "rounded-lg px-3 py-2 text-sm transition-colors border-b",
                         isActive ? "bg-secondary text-secondary-foreground" : "text-foreground hover:bg-muted",
                       )}
                     >
@@ -409,12 +409,19 @@ function HeaderContent({
 
   if (isLogoCentered) {
     return (
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-        {/* Empty left column keeps the logo visually centered. */}
-        <div className="hidden md:block" />
-        <Logo logo={logo} />
-        {rightGroup}
-      </div>
+      <>
+        {/* Centered — desktop/tablet only (md+) */}
+        <div className="hidden justify-center gap-4 md:flex">
+          <Logo logo={logo} />
+          {rightGroup}
+        </div>
+
+        {/* Fallback — mobile, regardless of variant */}
+        <div className="flex items-center justify-between gap-4 md:hidden">
+          <Logo logo={logo} />
+          {rightGroup}
+        </div>
+      </>
     );
   }
 

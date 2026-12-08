@@ -61,21 +61,17 @@ export interface HeaderAction {
   variant?: "default" | "outline" | "secondary" | "ghost";
 }
 
+export type HeaderRoundness = "none" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full";
+
 export interface DesktopHeaderConfig {
-  variant:
-    | "bar-full"
-    | "bar-contained"
-    | "pill"
-    | "rounded-card"
-    | "bar-floating"
-    | "logo-centered"
-    | "transparent"
-    | "border-only";
+  variant: "bar-full" | "bar-contained" | "floating-card" | "logo-centered" | "transparent" | "border-only";
   behavior?: "fixed" | "follow-user";
+  roundness?: HeaderRoundness;
 }
 
 export interface MobileHeaderConfig {
-  pattern: "slide-in" | "sheet" | "dropdown";
+  pattern: "overlay" | "dropdown";
+  direction?: "up" | "right";
 }
 
 export interface HeaderConfig {

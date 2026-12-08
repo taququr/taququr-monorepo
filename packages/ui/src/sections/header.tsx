@@ -2,16 +2,13 @@
 
 import * as React from "react";
 import { Menu, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import type { Transition } from "framer-motion";
 
 import { Button } from "../components/button";
 import { ThemeToggle } from "../components/theme-toggle";
 import { cn } from "../lib/utils";
-import type {
-  HeaderAction,
-  HeaderConfig,
-  HeaderLogo,
-  HeaderNavLink,
-} from "./types";
+import type { HeaderAction, HeaderConfig, HeaderLogo, HeaderNavLink } from "./types";
 
 /* ------------------------------------------------------------------ */
 /* Hooks                                                                */
@@ -62,9 +59,7 @@ function useScrollSpy(ids: string[]): string | null {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          visibility[entry.target.id] = entry.isIntersecting
-            ? entry.intersectionRatio
-            : 0;
+          visibility[entry.target.id] = entry.isIntersecting ? entry.intersectionRatio : 0;
         });
 
         let maxId: string | null = null;
@@ -103,20 +98,30 @@ function useBodyScrollLock(locked: boolean): void {
   }, [locked]);
 }
 
+function usePrefersReducedMotion(): boolean {
+  const [prefersReduced, setPrefersReduced] = React.useState(false);
+
+  React.useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPrefersReduced(mediaQuery.matches);
+
+    const onChange = (e: MediaQueryListEvent) => setPrefersReduced(e.matches);
+    mediaQuery.addEventListener("change", onChange);
+    return () => mediaQuery.removeEventListener("change", onChange);
+  }, []);
+
+  return prefersReduced;
+}
+
 /* ------------------------------------------------------------------ */
 /* Desktop variant styling                                             */
 /* ------------------------------------------------------------------ */
 
-/** Surface + shape classes for each desktop variant. */
+/** Surface + shape classes for each desktop variant (base shape; the `floating-card` radius comes from `roundness`). */
 const DESKTOP_VARIANTS: Record<HeaderConfig["desktop"]["variant"], string> = {
   "bar-full": "w-full border-b border-border bg-background/80 backdrop-blur",
   "bar-contained": "w-full border-b border-border bg-background/80 backdrop-blur",
-  pill:
-    "mx-auto mt-4 w-fit rounded-full border border-border bg-background/80 shadow-md backdrop-blur",
-  "rounded-card":
-    "mx-auto mt-4 w-fit rounded-2xl border border-border bg-background/80 shadow-md backdrop-blur",
-  "bar-floating":
-    "mx-auto mt-4 w-fit rounded-lg border border-border bg-background/80 shadow-md backdrop-blur",
+  "floating-card": "mx-auto mt-4 w-fit border border-border bg-background/80 shadow-md backdrop-blur",
   "logo-centered": "w-full border-b border-border bg-background/80 backdrop-blur",
   transparent: "w-full border-transparent bg-transparent",
   "border-only": "w-full border-b border-border bg-transparent",
@@ -124,38 +129,47 @@ const DESKTOP_VARIANTS: Record<HeaderConfig["desktop"]["variant"], string> = {
 
 /** Inner content width classes for each desktop variant. */
 const DESKTOP_CONTENT: Record<HeaderConfig["desktop"]["variant"], string> = {
-  "bar-full": "mx-auto w-full max-w-7xl px-4 py-3",
+  "bar-full": "mx-auto w-full px-4 py-3",
   "bar-contained": "mx-auto w-full max-w-6xl px-4 py-3",
-  pill: "px-4 py-2",
-  "rounded-card": "px-4 py-2.5",
-  "bar-floating": "px-5 py-2.5",
+  "floating-card": "px-5 py-2.5",
   "logo-centered": "mx-auto w-full max-w-7xl px-4 py-3",
   transparent: "mx-auto w-full max-w-7xl px-4 py-3",
   "border-only": "mx-auto w-full max-w-7xl px-4 py-3",
+};
+
+const FLOATING_CARD_ROUNDNESS: Record<NonNullable<HeaderConfig["desktop"]["roundness"]>, string> = {
+  none: "rounded-none",
+  sm: "rounded-sm",
+  md: "rounded-md",
+  lg: "rounded-lg",
+  xl: "rounded-xl",
+  "2xl": "rounded-2xl",
+  "3xl": "rounded-3xl",
+  full: "rounded-full",
 };
 
 /* ------------------------------------------------------------------ */
 /* Mobile pattern styling                                              */
 /* ------------------------------------------------------------------ */
 
-const MOBILE_PATTERNS: Record<
-  HeaderConfig["mobile"]["pattern"],
-  { container: string; panel: string }
-> = {
-  "slide-in": {
-    container: "fixed inset-0 z-[60]",
-    panel:
-      "fixed inset-y-0 right-0 w-72 max-w-[80vw] border-l border-border bg-background animate-header-slide-in-right",
-  },
-  sheet: {
-    container: "fixed inset-0 z-[60] bg-background",
-    panel: "absolute inset-0 animate-header-slide-in-bottom",
+const MOBILE_PATTERNS: Record<"overlay" | "dropdown", { container: string; panel: string }> = {
+  overlay: {
+    container: "fixed top-0 left-0 w-full h-screen z-60",
+    panel: "absolute top-0 left-0 w-full h-screen flex flex-col bg-background",
   },
   dropdown: {
-    container: "fixed inset-0 z-[60]",
-    panel:
-      "absolute top-16 right-4 w-64 max-w-[80vw] rounded-xl border border-border bg-popover p-3 shadow-lg animate-header-fade-zoom",
+    container: "fixed inset-0 z-60",
+    panel: "fixed w-64 max-w-[80vw] rounded-xl border border-border bg-popover p-3 shadow-lg",
   },
+};
+
+const MOBILE_DROPDOWN_POSITIONS: Record<HeaderConfig["desktop"]["variant"], string> = {
+  "bar-full": "top-16 right-4",
+  "bar-contained": "top-16 right-4",
+  "floating-card": "top-18 left-1/2 -translate-x-1/2",
+  "logo-centered": "top-16 right-4",
+  transparent: "top-16 right-4",
+  "border-only": "top-16 right-4",
 };
 
 /* ------------------------------------------------------------------ */
@@ -179,13 +193,7 @@ function Logo({ logo }: { logo: HeaderLogo }) {
   return <div className="flex items-center gap-2">{content}</div>;
 }
 
-function NavLinks({
-  navLinks,
-  activeId,
-}: {
-  navLinks: HeaderNavLink[];
-  activeId: string | null;
-}) {
+function NavLinks({ navLinks, activeId }: { navLinks: HeaderNavLink[]; activeId: string | null }) {
   return (
     <nav aria-label="Primary" className="flex items-center gap-1">
       {navLinks.map((link) => {
@@ -211,13 +219,7 @@ function NavLinks({
   );
 }
 
-function HeaderActions({
-  actions,
-  showThemeToggle,
-}: {
-  actions?: HeaderAction[];
-  showThemeToggle?: boolean;
-}) {
+function HeaderActions({ actions, showThemeToggle }: { actions?: HeaderAction[]; showThemeToggle?: boolean }) {
   return (
     <>
       {actions?.map((action) => (
@@ -230,26 +232,25 @@ function HeaderActions({
   );
 }
 
-function MobileMenu({
-  config,
-  activeId,
-}: {
-  config: HeaderConfig;
-  activeId: string | null;
-}) {
+function MobileMenu({ config, activeId }: { config: HeaderConfig; activeId: string | null }) {
   const [open, setOpen] = React.useState(false);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const panelRef = React.useRef<HTMLDivElement>(null);
   const wasOpenRef = React.useRef(false);
 
   const pattern = config.mobile.pattern;
-  const { container, panel } = MOBILE_PATTERNS[pattern];
+  const { container } = MOBILE_PATTERNS[pattern];
+  const panel = cn(
+    MOBILE_PATTERNS[pattern].panel,
+    pattern === "dropdown" && MOBILE_DROPDOWN_POSITIONS[config.desktop.variant],
+  );
+  const direction = config.mobile.direction ?? "right";
+  const reduceMotion = usePrefersReducedMotion();
 
   useBodyScrollLock(open);
 
   const close = React.useCallback(() => setOpen(false), []);
 
-  // Close on Escape.
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -259,7 +260,6 @@ function MobileMenu({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, close]);
 
-  // Close when clicking outside the panel.
   React.useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
@@ -271,8 +271,6 @@ function MobileMenu({
     return () => document.removeEventListener("mousedown", onDown);
   }, [open, close]);
 
-  // Focus the panel when opened; return focus to the trigger when closed.
-  // Skips the initial mount so the trigger isn't focused on page load.
   React.useEffect(() => {
     if (open) {
       panelRef.current?.focus();
@@ -282,6 +280,27 @@ function MobileMenu({
       wasOpenRef.current = false;
     }
   }, [open]);
+
+  const panelMotion = React.useMemo(() => {
+    if (pattern === "dropdown") {
+      return reduceMotion
+        ? {}
+        : {
+            initial: { opacity: 0, scale: 0.95 },
+            animate: { opacity: 1, scale: 1 },
+            exit: { opacity: 0, scale: 0.95 },
+            transition: { type: "tween", duration: 0.15, ease: "easeOut" } satisfies Transition,
+          };
+    }
+    if (reduceMotion) return {};
+    const axis = direction === "up" ? "y" : "x";
+    return {
+      initial: { [axis]: "100%" },
+      animate: { [axis]: 0 },
+      exit: { [axis]: "100%" },
+      transition: { type: "tween", duration: 0.3, ease: "easeOut" } satisfies Transition,
+    };
+  }, [pattern, direction, reduceMotion]);
 
   return (
     <>
@@ -297,70 +316,66 @@ function MobileMenu({
         <span className="sr-only">Open menu</span>
       </Button>
 
-      {open && (
-        <div className={container}>
-          <div
-            ref={panelRef}
-            tabIndex={-1}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Mobile menu"
-            className={cn("flex flex-col", panel)}
-          >
-            <div className="flex justify-end p-3">
-              <Button variant="ghost" size="icon" onClick={close}>
-                <X className="h-[1.2rem] w-[1.2rem]" />
-                <span className="sr-only">Close menu</span>
-              </Button>
-            </div>
+      <AnimatePresence>
+        {open && (
+          <div className={container}>
+            <motion.div
+              ref={panelRef}
+              tabIndex={-1}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mobile menu"
+              className={panel}
+              {...panelMotion}
+            >
+              <div className="flex justify-end p-3">
+                <Button variant="ghost" size="icon" onClick={close}>
+                  <X className="h-[1.2rem] w-[1.2rem]" />
+                  <span className="sr-only">Close menu</span>
+                </Button>
+              </div>
 
-            <nav className="flex flex-col gap-1 px-3" aria-label="Mobile">
-              {config.navLinks.map((link) => {
-                const id = link.href.replace("#", "");
-                const isActive = activeId === id;
-                return (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    onClick={close}
-                    className={cn(
-                      "rounded-lg px-3 py-2 text-sm transition-colors",
-                      isActive
-                        ? "bg-secondary text-secondary-foreground"
-                        : "text-foreground hover:bg-muted",
-                    )}
-                  >
-                    {link.label}
-                  </a>
-                );
-              })}
-            </nav>
-
-            {config.actions && config.actions.length > 0 && (
-              <div className="mt-auto flex flex-col gap-2 p-3">
-                {config.actions.map((action) => (
-                  <Button
-                    key={action.href}
-                    asChild
-                    variant={action.variant}
-                    className="w-full"
-                  >
-                    <a href={action.href} onClick={close}>
-                      {action.label}
+              <nav className="flex flex-col gap-1 px-3" aria-label="Mobile">
+                {config.navLinks.map((link) => {
+                  const id = link.href.replace("#", "");
+                  const isActive = activeId === id;
+                  return (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      onClick={close}
+                      className={cn(
+                        "rounded-lg px-3 py-2 text-sm transition-colors",
+                        isActive ? "bg-secondary text-secondary-foreground" : "text-foreground hover:bg-muted",
+                      )}
+                    >
+                      {link.label}
                     </a>
-                  </Button>
-                ))}
-              </div>
-            )}
+                  );
+                })}
+              </nav>
 
-            {config.showThemeToggle && (
-              <div className="flex justify-center p-3">
-                <ThemeToggle />
-              </div>
-            )}
+              {config.actions && config.actions.length > 0 && (
+                <div className="mt-auto flex flex-col gap-2 p-3">
+                  {config.actions.map((action) => (
+                    <Button key={action.href} asChild variant={action.variant} className="w-full">
+                      <a href={action.href} onClick={close}>
+                        {action.label}
+                      </a>
+                    </Button>
+                  ))}
+                </div>
+              )}
+
+              {config.showThemeToggle && (
+                <div className="flex justify-center p-3">
+                  <ThemeToggle />
+                </div>
+              )}
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </>
   );
 }
@@ -422,45 +437,32 @@ function HeaderContent({
  * entirely by a single `HeaderConfig` object: one component, every variant
  * and behavior selected from config.
  */
-export function Header({
-  config,
-  className,
-}: {
-  config: HeaderConfig;
-  className?: string;
-}) {
+export function Header({ config, className }: { config: HeaderConfig; className?: string }) {
   const { logo, navLinks, actions, showThemeToggle } = config;
-  const { variant, behavior = "fixed" } = config.desktop;
+  const { variant, behavior = "fixed", roundness } = config.desktop;
 
-  const navIds = React.useMemo(
-    () => navLinks.map((l) => l.href.replace("#", "")).filter(Boolean),
-    [navLinks],
-  );
+  const navIds = React.useMemo(() => navLinks.map((l) => l.href.replace("#", "")).filter(Boolean), [navLinks]);
   const activeId = useScrollSpy(navIds);
 
-  const isTransparentFollowUser =
-    variant === "transparent" && behavior === "follow-user";
+  const isTransparentFollowUser = variant === "transparent" && behavior === "follow-user";
   const scrolled = useScrolledPastHero(isTransparentFollowUser);
 
-  // Surface: transparent variants start transparent; transparent +
-  // follow-user becomes opaque once the user scrolls past the hero.
   const surface = React.useMemo(() => {
     if (variant === "transparent") {
       return scrolled
         ? "w-full border-b border-border bg-background shadow-sm"
         : "w-full border-transparent bg-transparent";
     }
-    return DESKTOP_VARIANTS[variant];
-  }, [variant, scrolled]);
+    const base = DESKTOP_VARIANTS[variant];
+    if (variant !== "floating-card") return base;
+    const radius = roundness && roundness in FLOATING_CARD_ROUNDNESS ? roundness : "lg";
+    return cn(base, FLOATING_CARD_ROUNDNESS[radius]);
+  }, [variant, scrolled, roundness]);
 
   const isLogoCentered = variant === "logo-centered";
 
   return (
-    <header
-      data-slot="header"
-      data-variant={variant}
-      className={cn("fixed inset-x-0 top-0 z-50", className)}
-    >
+    <header data-slot="header" data-variant={variant} className={cn("fixed inset-x-0 top-0 z-50", className)}>
       <div className={cn(surface, "transition-colors duration-300")}>
         <div className={DESKTOP_CONTENT[variant]}>
           <HeaderContent

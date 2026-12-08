@@ -17,6 +17,6 @@ export const headerConfig: HeaderConfig = {
   ],
   actions: [{ label: "Get started", href: "#cta", variant: "default" }],
   showThemeToggle: true,
-  desktop: { variant: "pill", behavior: "fixed" },
-  mobile: { pattern: "sheet" },
+  desktop: { variant: "floating-card", behavior: "fixed", roundness: "3xl" },
+  mobile: { pattern: "dropdown", direction: "up" },
 };

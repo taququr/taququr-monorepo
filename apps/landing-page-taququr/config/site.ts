@@ -13,13 +13,17 @@ import type { SectionContent } from "@taququr/ui";
 export const sections: SectionContent[] = [
   {
     type: "hero",
-    badge: "New",
-    headline: "Your headline here",
-    subheadline: "Placeholder subheadline — replace me.",
-    ctas: [
-      { label: "Get started", href: "#cta", variant: "primary" },
-      { label: "Learn more", href: "#", variant: "secondary" },
-    ],
+    layout: "centered",
+    background: { type: "solid" },
+    slogan: {
+      badge: "New",
+      headline: "Your headline here",
+      subheadline: "Placeholder subheadline — replace me.",
+      ctas: [
+        { label: "Get started", href: "#cta", variant: "primary" },
+        { label: "Learn more", href: "#", variant: "secondary" },
+      ],
+    },
   },
   {
     type: "cta",

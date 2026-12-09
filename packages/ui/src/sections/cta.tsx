@@ -17,6 +17,7 @@ export function Cta({
 }) {
   if (content.type !== "cta") {
     console.warn("[Cta] received non-cta content — rendering placeholder only.");
+    return null;
   }
 
   return (

@@ -11,14 +11,87 @@ import type { ComponentType } from "react";
  */
 export type SectionType = "hero" | "cta";
 
-/** Placeholder content for the hero section (Task 5 refines this). */
-export interface HeroContent {
-  type: "hero";
+export type HeroOverlayPreset = "none" | "light" | "medium" | "dark";
+
+export type HeroSvgPattern = "blobs" | "waves" | "geometric" | "dots" | "grid";
+
+export type HeroProceduralEffect = "aurora" | "mesh-gradient" | "noise";
+
+export type HeroInteractiveMode = "particles-2d" | "object-3d";
+
+/**
+ * The hero background — how the backdrop looks.
+ */
+export type HeroBackground =
+  | { type: "solid"; color?: string }
+  | { type: "image"; src: string; alt?: string; overlay?: HeroOverlayPreset }
+  | { type: "video"; src: string; poster?: string; overlay?: HeroOverlayPreset }
+  | {
+      type: "svg-pattern";
+      pattern: HeroSvgPattern;
+      color?: string;
+      opacity?: number;
+      position?: "top" | "bottom" | "full";
+    }
+  | {
+      type: "procedural";
+      effect: HeroProceduralEffect;
+      palette?: { primary: string; secondary: string };
+      speed?: "slow" | "medium" | "fast";
+    }
+  | {
+      type: "interactive";
+      mode: HeroInteractiveMode;
+      params?: Record<string, number | string>;
+    };
+
+export interface HeroCta {
+  label: string;
+  href: string;
+  variant?: "primary" | "secondary";
+}
+
+export type HeroSocialProof =
+  | { kind: "logos"; logos: Array<{ name: string; src: string; href?: string }> }
+  | { kind: "rating"; score: number; max?: number; caption?: string }
+  | { kind: "text"; text: string };
+
+export interface HeroSlogan {
   badge?: string;
   headline: string;
   subheadline?: string;
-  ctas?: { label: string; href: string; variant?: "primary" | "secondary" }[];
-  media?: string;
+  ctas?: HeroCta[];
+  socialProof?: HeroSocialProof;
+}
+
+export type HeroVisual =
+  | {
+      kind: "mockup";
+      frame?: "browser" | "device" | "none";
+      src: string;
+      alt?: string;
+      ratio?: "16/9" | "4/3" | "1/1";
+    }
+  | { kind: "image"; src: string; alt?: string };
+
+export type HeroLayout = "centered" | "left" | "split";
+
+/**
+ * The hero section content.
+ * The content axis is expressed as optional blocks (`slogan` / `visual`)
+ * rather than a discriminator, so a `split` layout can show slogan text and
+ * a mockup side by side; the layout decides where each block lands.
+ */
+export interface HeroContent {
+  type: "hero";
+  /** Default `"centered"`. */
+  layout?: HeroLayout;
+  /** Default `{ type: "solid" }`. */
+  background?: HeroBackground;
+  /** Slogan cluster; rendered by every layout. */
+  slogan?: HeroSlogan;
+  /** Used by `split`; ignored by `centered`, optional for `left`. */
+  visual?: HeroVisual;
 }
 
 /** Placeholder content for the CTA section (Task 6 refines this). */
@@ -33,8 +106,6 @@ export interface CtaContent {
 export type SectionContent = HeroContent | CtaContent;
 
 /**
- * Header config (chrome) — Task 4.
- *
  * The `Header` component is rendered from the page layout (not from
  * `config.sections`) and is driven entirely by a single `HeaderConfig`
  * object: one component, every variant and behavior selected from config.
@@ -75,13 +146,10 @@ export interface MobileHeaderConfig {
 }
 
 export interface HeaderConfig {
-  /** Shared content (used by both desktop and mobile). */
   logo: HeaderLogo;
   navLinks: HeaderNavLink[];
   actions?: HeaderAction[];
-  /** Render the theme toggle. Default false. */
   showThemeToggle?: boolean;
-
   desktop: DesktopHeaderConfig;
   mobile: MobileHeaderConfig;
 }

@@ -5,7 +5,7 @@ import type { HeaderConfig } from "@taququr/ui";
  *
  * The header is rendered from the root layout, not from `config.sections`,
  * and is driven entirely by this single object: pick any desktop variant,
- * scroll behavior, and mobile pattern here — no component changes required.
+ * transparency, and mobile pattern here — no component changes required.
  *
  * Swap the values below to restyle the whole header.
  */
@@ -17,6 +17,6 @@ export const headerConfig: HeaderConfig = {
   ],
   actions: [{ label: "Get started", href: "#cta", variant: "default" }],
   showThemeToggle: true,
-  desktop: { variant: "bar-contained", behavior: "fixed" },
+  desktop: { variant: "bar-contained", transparency: "opaque" },
   mobile: { pattern: "dropdown", direction: "up" },
 };

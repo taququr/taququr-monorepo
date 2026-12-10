@@ -113,7 +113,7 @@ export type SectionContent = HeroContent | CtaContent;
 /**
  * The `Header` component is rendered from the page layout (not from
  * `config.sections`) and is driven entirely by a single `HeaderConfig`
- * object: one component, every variant and behavior selected from config.
+ * object: one component, every variant selected from config.
  *
  * The *type* lives here; the *instance* is authored in the app's config
  * folder (e.g. `apps/landing-page-taququr/config/header.ts`) and passed to
@@ -139,10 +139,14 @@ export interface HeaderAction {
 
 export type HeaderRoundness = "none" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "full";
 
+export type HeaderTransparency = "transparent" | "low" | "medium" | "opaque";
+
 export interface DesktopHeaderConfig {
-  variant: "bar-full" | "bar-contained" | "floating-card" | "logo-centered" | "transparent" | "border-only";
-  behavior?: "fixed" | "follow-user";
+  variant: "bar-full" | "bar-contained" | "bar-centered" | "floating-card" | "border-only";
+  behavior?: "fixed";
   roundness?: HeaderRoundness;
+  /** Background treatment for the bar variants (bar-full, bar-contained, bar-centered). Default "medium". */
+  transparency?: HeaderTransparency;
 }
 
 export interface MobileHeaderConfig {

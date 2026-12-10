@@ -25,7 +25,10 @@ function useScrolledPastHero(enabled: boolean): boolean {
   const [scrolled, setScrolled] = React.useState(false);
 
   React.useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      setScrolled(false);
+      return;
+    }
 
     const onScroll = () => {
       const hero = document.getElementById("hero");
@@ -119,21 +122,27 @@ function usePrefersReducedMotion(): boolean {
 
 /** Surface + shape classes for each desktop variant (base shape; the `floating-card` radius comes from `roundness`). */
 const DESKTOP_VARIANTS: Record<HeaderConfig["desktop"]["variant"], string> = {
-  "bar-full": "w-full border-b border-border bg-background/80 backdrop-blur",
-  "bar-contained": "w-full border-b border-border bg-background/80 backdrop-blur",
+  "bar-full": "w-full border-b border-border",
+  "bar-contained": "w-full border-b border-border",
+  "bar-centered": "w-full border-b border-border",
   "floating-card": "mx-auto mt-4 w-fit border border-border bg-background/80 shadow-md backdrop-blur",
-  "logo-centered": "w-full border-b border-border bg-background/80 backdrop-blur",
-  transparent: "w-full border-transparent bg-transparent",
   "border-only": "w-full border-b border-border bg-transparent",
+};
+
+/** Background treatment per `transparency` level (bar variants only). */
+const BAR_TRANSPARENCY: Record<NonNullable<HeaderConfig["desktop"]["transparency"]>, string> = {
+  transparent: "bg-transparent",
+  low: "bg-background/25 backdrop-blur-sm",
+  medium: "bg-background/60 backdrop-blur",
+  opaque: "bg-background",
 };
 
 /** Inner content width classes for each desktop variant. */
 const DESKTOP_CONTENT: Record<HeaderConfig["desktop"]["variant"], string> = {
   "bar-full": "mx-auto w-full px-4 py-3",
   "bar-contained": "mx-auto max-w-7xl px-4 py-3",
+  "bar-centered": "mx-auto max-w-7xl px-4 py-3",
   "floating-card": "px-5 py-2.5",
-  "logo-centered": "mx-auto max-w-7xl px-4 py-3",
-  transparent: "mx-auto w-full max-w-7xl px-4 py-3",
   "border-only": "mx-auto w-full max-w-7xl px-4 py-3",
 };
 
@@ -166,9 +175,8 @@ const MOBILE_PATTERNS: Record<"overlay" | "dropdown", { container: string; panel
 const MOBILE_DROPDOWN_POSITIONS: Record<HeaderConfig["desktop"]["variant"], string> = {
   "bar-full": "top-16 right-4",
   "bar-contained": "top-16 right-4",
+  "bar-centered": "top-16 right-4",
   "floating-card": "top-18 left-1/2 -translate-x-1/2",
-  "logo-centered": "top-16 right-4",
-  transparent: "top-16 right-4",
   "border-only": "top-16 right-4",
 };
 
@@ -386,7 +394,7 @@ function HeaderContent({
   activeId,
   actions,
   showThemeToggle,
-  isLogoCentered,
+  isCenteredBar,
   config,
 }: {
   logo: HeaderLogo;
@@ -394,7 +402,7 @@ function HeaderContent({
   activeId: string | null;
   actions?: HeaderAction[];
   showThemeToggle?: boolean;
-  isLogoCentered: boolean;
+  isCenteredBar: boolean;
   config: HeaderConfig;
 }) {
   const rightGroup = (
@@ -407,7 +415,7 @@ function HeaderContent({
     </div>
   );
 
-  if (isLogoCentered) {
+  if (isCenteredBar) {
     return (
       <>
         {/* Centered — desktop/tablet only (md+) */}
@@ -442,31 +450,37 @@ function HeaderContent({
  *
  * Rendered from the page layout (not from `config.sections`) and driven
  * entirely by a single `HeaderConfig` object: one component, every variant
- * and behavior selected from config.
+ * and styling selected from config.
  */
 export function Header({ config, className }: { config: HeaderConfig; className?: string }) {
   const { logo, navLinks, actions, showThemeToggle } = config;
-  const { variant, behavior = "fixed", roundness } = config.desktop;
+  const { variant, roundness, transparency } = config.desktop;
 
   const navIds = React.useMemo(() => navLinks.map((l) => l.href.replace("#", "")).filter(Boolean), [navLinks]);
   const activeId = useScrollSpy(navIds);
 
-  const isTransparentFollowUser = variant === "transparent" && behavior === "follow-user";
-  const scrolled = useScrolledPastHero(isTransparentFollowUser);
+  const isTranslucent = variant === "floating-card" || transparency === "transparent" || transparency === "low";
+  const scrolledPastHero = useScrolledPastHero(isTranslucent);
 
   const surface = React.useMemo(() => {
-    if (variant === "transparent") {
-      return scrolled
-        ? "w-full border-b border-border bg-background shadow-sm"
-        : "w-full border-transparent bg-transparent";
+    if (variant !== "floating-card") {
+      const base = DESKTOP_VARIANTS[variant];
+      if (variant === "bar-full" || variant === "bar-contained" || variant === "bar-centered") {
+        const level = transparency && transparency in BAR_TRANSPARENCY ? transparency : "medium";
+        const effective = scrolledPastHero && level !== "opaque" ? "opaque" : level;
+        return cn(base, BAR_TRANSPARENCY[effective]);
+      }
+      return base;
     }
-    const base = DESKTOP_VARIANTS[variant];
-    if (variant !== "floating-card") return base;
     const radius = roundness && roundness in FLOATING_CARD_ROUNDNESS ? roundness : "lg";
-    return cn(base, FLOATING_CARD_ROUNDNESS[radius]);
-  }, [variant, scrolled, roundness]);
+    return cn(
+      DESKTOP_VARIANTS[variant],
+      scrolledPastHero && "bg-background shadow-md",
+      FLOATING_CARD_ROUNDNESS[radius],
+    );
+  }, [variant, roundness, transparency, scrolledPastHero]);
 
-  const isLogoCentered = variant === "logo-centered";
+  const isCenteredBar = variant === "bar-centered";
 
   return (
     <header data-slot="header" data-variant={variant} className={cn("fixed inset-x-0 top-0 z-50", className)}>
@@ -478,7 +492,7 @@ export function Header({ config, className }: { config: HeaderConfig; className?
             activeId={activeId}
             actions={actions}
             showThemeToggle={showThemeToggle}
-            isLogoCentered={isLogoCentered}
+            isCenteredBar={isCenteredBar}
             config={config}
           />
         </div>

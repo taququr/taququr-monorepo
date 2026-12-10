@@ -17,6 +17,11 @@ export type HeroSvgPattern = "blobs" | "waves" | "geometric" | "dots" | "grid";
 
 export type HeroProceduralEffect = "aurora" | "mesh-gradient" | "noise";
 
+export interface HeroProceduralPalette {
+  primary: string;
+  secondary: string;
+}
+
 export type HeroInteractiveMode = "particles-2d" | "object-3d";
 
 /**

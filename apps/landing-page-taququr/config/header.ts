@@ -17,6 +17,6 @@ export const headerConfig: HeaderConfig = {
   ],
   actions: [{ label: "Get started", href: "#cta", variant: "default" }],
   showThemeToggle: true,
-  desktop: { variant: "logo-centered", behavior: "fixed", roundness: "3xl" },
+  desktop: { variant: "bar-contained", behavior: "fixed" },
   mobile: { pattern: "dropdown", direction: "up" },
 };

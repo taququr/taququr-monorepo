@@ -1,4 +1,6 @@
 import type { SectionContent } from "@taququr/ui";
+// import HeroImage from "@/public/hero-image.png";
+// import HeroVideo from "@/public/hero-video.mp4";
 
 /**
  * Static content config for the landing page.
@@ -14,7 +16,10 @@ export const sections: SectionContent[] = [
   {
     type: "hero",
     layout: "centered",
-    background: { type: "solid" },
+    background: {
+      type: "solid",
+      color: "#113355",
+    },
     slogan: {
       badge: "New",
       headline: "Your headline here",

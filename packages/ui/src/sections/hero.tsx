@@ -2,12 +2,24 @@
 
 import * as React from "react";
 import { motion, type Variants } from "framer-motion";
+import { Star } from "lucide-react";
 
 import { Badge } from "../components/badge";
 import { Button } from "../components/button";
 import { Paragraph } from "../components/typography";
 import { cn } from "../lib/utils";
-import type { HeroBackground, HeroContent, HeroLayout, HeroSlogan, HeroVisual, SectionContent } from "./types";
+import { HeroOverlay } from "./hero-overlay";
+import { HeroPattern } from "./hero-patterns";
+import { HeroProcedural } from "./hero-procedural";
+import type {
+  HeroBackground,
+  HeroContent,
+  HeroLayout,
+  HeroSlogan,
+  HeroSocialProof,
+  HeroVisual,
+  SectionContent,
+} from "./types";
 
 /* ------------------------------------------------------------------ */
 /* Hooks                                                                */
@@ -82,8 +94,16 @@ function useItemMotion(reducedMotion: boolean) {
 /**
  * Renders the hero background layer.
  *
+ * `solid` / `image` / `video` are fully implemented. `image` and `video`
+ * reuse the shared {@link HeroOverlay} tint so a bright photo is dampened
+ * consistently. `video` shows its `poster` (instead of autoplaying) when
+ * `prefers-reduced-motion` is set and a poster is available.
+ *
+ * `svg-pattern` renders a repeating SVG pattern (part D) and `procedural`
+ * renders an animated aurora / mesh-gradient / noise backdrop (part E).
+ * `interactive` falls back to the theme background until part F is done.
  */
-function HeroBackground({ background }: { background?: HeroBackground }) {
+function HeroBackground({ background, reducedMotion }: { background?: HeroBackground; reducedMotion: boolean }) {
   const bg = background ?? { type: "solid" as const };
 
   switch (bg.type) {
@@ -91,14 +111,82 @@ function HeroBackground({ background }: { background?: HeroBackground }) {
       return (
         <div
           data-slot="hero-background"
+          data-variant="solid"
           aria-hidden
           className="absolute inset-0 bg-background"
           style={bg.color ? { backgroundColor: bg.color } : undefined}
         />
       );
+
+    case "image":
+      return (
+        <div data-slot="hero-background" data-variant="image" aria-hidden className="absolute inset-0 overflow-hidden">
+          <img
+            src={bg.src}
+            alt={bg.alt ?? ""}
+            loading="eager"
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
+          <HeroOverlay preset={bg.overlay} />
+        </div>
+      );
+
+    case "video": {
+      const showPoster = reducedMotion && !!bg.poster;
+      return (
+        <div data-slot="hero-background" data-variant="video" aria-hidden className="absolute inset-0 overflow-hidden">
+          {showPoster ? (
+            <img src={bg.poster} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <video
+              src={bg.src}
+              poster={bg.poster}
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="h-full w-full object-cover"
+            />
+          )}
+          <HeroOverlay preset={bg.overlay} />
+        </div>
+      );
+    }
+
+    case "svg-pattern":
+      // `color` falls back to the theme's foreground token when omitted.
+      return (
+        <div
+          data-slot="hero-background"
+          data-variant="svg-pattern"
+          aria-hidden
+          className="absolute inset-0 overflow-hidden bg-background"
+        >
+          <HeroPattern
+            pattern={bg.pattern}
+            color={bg.color ?? "var(--foreground)"}
+            opacity={bg.opacity}
+            position={bg.position}
+          />
+        </div>
+      );
+
+    case "procedural":
+      return (
+        <div
+          data-slot="hero-background"
+          data-variant="procedural"
+          aria-hidden
+          className="absolute inset-0 overflow-hidden bg-background"
+        >
+          <HeroProcedural effect={bg.effect} palette={bg.palette} speed={bg.speed} reducedMotion={reducedMotion} />
+        </div>
+      );
+
     default:
-      // Future variants (image / video / svg-pattern / procedural /
-      // interactive) render their own layer here once implemented.
+      // Future variants (interactive) render their own layer here once
+      // implemented; fall back to the theme background.
       return (
         <div
           data-slot="hero-background"
@@ -169,7 +257,88 @@ function HeroSlogan({
           </div>
         </motion.div>
       )}
+
+      {slogan.socialProof && (
+        <motion.div {...itemMotion}>
+          <HeroSocialProof proof={slogan.socialProof} layout={layout} />
+        </motion.div>
+      )}
     </motion.div>
+  );
+}
+
+/**
+ * Social proof block: logo row, star rating, or a plain text strip — chosen
+ * from config. Sits at the bottom of the slogan cluster.
+ */
+function HeroSocialProof({ proof, layout }: { proof: HeroSocialProof; layout: HeroLayout }) {
+  if (proof.kind === "logos") {
+    return (
+      <div
+        data-slot="hero-social-proof"
+        data-variant="logos"
+        className={cn(
+          "flex flex-wrap items-center gap-x-6 gap-y-3",
+          layout === "left" ? "justify-start" : "justify-center",
+        )}
+      >
+        {proof.logos.map((logo) => (
+          <span key={logo.src} className="inline-flex items-center">
+            {logo.href ? (
+              <a href={logo.href} className="inline-flex" aria-label={logo.name}>
+                <img
+                  src={logo.src}
+                  alt={logo.name}
+                  className="h-6 w-auto opacity-60 grayscale transition-opacity hover:opacity-100 dark:opacity-50 dark:hover:opacity-80"
+                />
+              </a>
+            ) : (
+              <img src={logo.src} alt={logo.name} className="h-6 w-auto opacity-60 grayscale dark:opacity-50" />
+            )}
+          </span>
+        ))}
+      </div>
+    );
+  }
+
+  if (proof.kind === "rating") {
+    const max = proof.max ?? 5;
+    return (
+      <div
+        data-slot="hero-social-proof"
+        data-variant="rating"
+        className={cn(
+          "flex flex-col gap-1.5",
+          layout === "left" ? "items-start text-left" : "items-center text-center",
+        )}
+      >
+        <div className="flex items-center gap-0.5" aria-label={`${proof.score} out of ${max} stars`}>
+          {Array.from({ length: max }, (_, i) => (
+            <Star
+              key={i}
+              className={cn("size-4", i < proof.score ? "fill-amber-400 text-amber-400" : "fill-muted text-muted")}
+              aria-hidden
+            />
+          ))}
+        </div>
+        {proof.caption && (
+          <p className="text-xs text-muted-foreground">
+            {proof.score.toFixed(1)} / {max} · {proof.caption}
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  // text
+  return (
+    <p
+      data-slot="hero-social-proof"
+      data-variant="text"
+      className={cn("text-sm text-muted-foreground", layout === "left" ? "text-left" : "text-center")}
+    >
+      {proof.text}
+    </p>
   );
 }
 
@@ -238,7 +407,7 @@ export function Hero({ content, className }: { content: SectionContent; classNam
       className={cn("relative flex w-full overflow-hidden", "py-24 md:py-32 lg:py-40", className)}
     >
       {/* Axis 1: background */}
-      <HeroBackground background={hero.background} />
+      <HeroBackground background={hero.background} reducedMotion={reducedMotion} />
 
       {/* Axis 3: layout — where content sits */}
       <div className="relative z-10 mx-auto w-full px-4 sm:px-6 lg:px-8">

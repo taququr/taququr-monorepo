@@ -6,7 +6,7 @@ import { Star } from "lucide-react";
 
 import { Badge } from "../components/badge";
 import { Button } from "../components/button";
-import { Paragraph } from "../components/typography";
+import { Heading, Paragraph } from "../components/typography";
 import { cn } from "../lib/utils";
 import { HeroOverlay } from "./hero-overlay";
 import { HeroPattern } from "./hero-patterns";
@@ -230,12 +230,9 @@ function HeroSlogan({
       )}
 
       <motion.div {...itemMotion}>
-        <h1
-          data-slot="hero-headline"
-          className="max-w-3xl text-balance text-4xl font-bold tracking-tight sm:text-5xl sm:leading-none lg:text-6xl"
-        >
+        <Heading level="h1" data-slot="hero-headline" className="max-w-3xl text-4xl sm:text-5xl lg:text-6xl">
           {slogan.headline}
-        </h1>
+        </Heading>
       </motion.div>
 
       {slogan.subheadline && (
@@ -322,9 +319,9 @@ function HeroSocialProof({ proof, layout }: { proof: HeroSocialProof; layout: He
           ))}
         </div>
         {proof.caption && (
-          <p className="text-xs text-muted-foreground">
+          <Paragraph size="xs">
             {proof.score.toFixed(1)} / {max} · {proof.caption}
-          </p>
+          </Paragraph>
         )}
       </div>
     );
@@ -332,13 +329,14 @@ function HeroSocialProof({ proof, layout }: { proof: HeroSocialProof; layout: He
 
   // text
   return (
-    <p
+    <Paragraph
+      size="base"
       data-slot="hero-social-proof"
       data-variant="text"
-      className={cn("text-sm text-muted-foreground", layout === "left" ? "text-left" : "text-center")}
+      className={cn("sm:text-sm", layout === "left" ? "text-left" : "text-center")}
     >
       {proof.text}
-    </p>
+    </Paragraph>
   );
 }
 

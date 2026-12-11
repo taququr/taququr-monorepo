@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { Transition } from "framer-motion";
 
 import { Button } from "../components/button";
+import { Paragraph } from "../components/typography";
 import { ThemeToggle } from "../components/theme-toggle";
 import { cn } from "../lib/utils";
 import type { HeaderAction, HeaderConfig, HeaderLogo, HeaderNavLink } from "./types";
@@ -188,7 +189,9 @@ function Logo({ logo }: { logo: HeaderLogo }) {
   const content = logo.image ? (
     <img src={logo.image} alt={logo.name} className="h-6 w-auto pr-4" />
   ) : (
-    <span className="text-base font-semibold tracking-tight pr-4">{logo.name}</span>
+    <Paragraph size="base" weight="semibold" className="pr-4 tracking-tight">
+      {logo.name}
+    </Paragraph>
   );
 
   if (logo.href) {

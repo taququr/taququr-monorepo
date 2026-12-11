@@ -1,3 +1,4 @@
+import { Paragraph } from "../components/typography";
 import { cn } from "../lib/utils";
 
 /**
@@ -10,7 +11,7 @@ import { cn } from "../lib/utils";
 export function Footer({ className }: { className?: string }) {
   return (
     <footer className={cn("py-16", className)}>
-      <p>footer</p>
+      <Paragraph size="sm">footer</Paragraph>
     </footer>
   );
 }

@@ -9,8 +9,8 @@ import type { HeroProceduralEffect, HeroProceduralPalette } from "./types";
  *
  * - `aurora`        — a few large, blurred color blobs drifting slowly (CSS).
  * - `mesh-gradient` — a denser grid of blurred blobs that scale/move (CSS).
- * - `noise`         — a small canvas noise tile that flows across the hero
- *                     (canvas).
+ * - `noise`         — flowing film grain: a small canvas redrawn per frame
+ *                     with fresh random pixels (canvas + rAF).
  *
  * Animation decision (5e.5): aurora / mesh-gradient use CSS keyframes (cheap,
  * GPU-composited, no JS per frame); `noise` uses a small canvas because a
@@ -32,10 +32,6 @@ const KEYFRAMES = `
   33%  { transform: translate(8%, -6%) scale(1.12); }
   66%  { transform: translate(-6%, 8%) scale(0.92); }
   100% { transform: translate(0%, 0%) scale(1); }
-}
-@keyframes hero-noise-flow {
-  0%   { background-position: 0% 0%; }
-  100% { background-position: 200% 200%; }
 }
 `;
 
@@ -65,45 +61,78 @@ function resolvePalette(palette?: HeroProceduralPalette): {
 }
 
 /**
- * Generates a small grayscale noise tile as a data URL (used by `noise`).
- * Generated once and cached across renders.
+ * The flowing noise background: a tiny canvas redrawn with fresh random
+ * grain every few frames (a classic film-grain cadence), scaled up to cover
+ * the hero by CSS. Speed controls how fast the grain churns; under reduced
+ * motion a single static frame is drawn instead.
+ *
+ * Only the small tile is redrawn per frame — full-bleed coverage and blending
+ * onto the backdrop are handled by the browser, so the per-frame cost stays
+ * tiny regardless of hero size.
  */
-function useNoiseTile(size = 160): string {
-  const ref = React.useRef<string | null>(null);
 
-  if (ref.current === null && typeof document !== "undefined") {
-    const canvas = document.createElement("canvas");
+/** Edge length (px) of the noise canvas. Kept small; CSS scales it up. */
+const NOISE_TILE_SIZE = 128;
+
+/** How long each grain frame is held, per speed setting (ms). */
+const NOISE_FRAME_MS: Record<"slow" | "medium" | "fast", number> = {
+  slow: 200,
+  medium: 100,
+  fast: 45,
+};
+
+/** Peak alpha of a grain pixel — keeps the effect a subtle overlay. */
+const NOISE_MAX_ALPHA = 90;
+
+function HeroNoise({ speed, reducedMotion }: { speed: "slow" | "medium" | "fast"; reducedMotion: boolean }) {
+  const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
+
+  React.useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const size = NOISE_TILE_SIZE;
     canvas.width = size;
     canvas.height = size;
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      const image = ctx.createImageData(size, size);
-      for (let i = 0; i < image.data.length; i += 4) {
-        const v = Math.floor(Math.random() * 255);
-        image.data[i] = v;
-        image.data[i + 1] = v;
-        image.data[i + 2] = v;
-        image.data[i + 3] = 255;
+
+    // Pixel buffer allocated once and refilled per frame (no reallocations).
+    const image = ctx.createImageData(size, size);
+    const data = image.data;
+
+    const draw = () => {
+      for (let i = 0; i < data.length; i += 4) {
+        const v = (Math.random() * 255) | 0;
+        data[i] = v;
+        data[i + 1] = v;
+        data[i + 2] = v;
+        // Random per-pixel alpha varies grain density; the cap keeps it
+        // subtle, and low-alpha pixels let the hero backdrop show through.
+        data[i + 3] = (Math.random() * NOISE_MAX_ALPHA) | 0;
       }
       ctx.putImageData(image, 0, 0);
-      ref.current = canvas.toDataURL();
-    } else {
-      ref.current = "";
+    };
+
+    if (reducedMotion) {
+      draw();
+      return undefined;
     }
-  }
 
-  return ref.current ?? "";
-}
+    const frameMs = NOISE_FRAME_MS[speed];
+    let rafId = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      if (now - last >= frameMs) {
+        draw();
+        last = now;
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
 
-/**
- * The flowing noise background: a small canvas tile repeated as a background
- * image, animated by shifting its position. Static (no shift) under reduced
- * motion.
- */
-function HeroNoise({ speed, reducedMotion }: { speed: "slow" | "medium" | "fast"; reducedMotion: boolean }) {
-  const tile = useNoiseTile();
-  const duration = SPEED_MS[speed];
-  const animate = !reducedMotion;
+    return () => cancelAnimationFrame(rafId);
+  }, [speed, reducedMotion]);
 
   return (
     <div
@@ -111,19 +140,9 @@ function HeroNoise({ speed, reducedMotion }: { speed: "slow" | "medium" | "fast"
       data-variant="noise"
       aria-hidden
       className="absolute inset-0 overflow-hidden"
-      style={
-        animate
-          ? {
-              backgroundImage: `url(${tile})`,
-              backgroundSize: "200% 200%",
-              animation: `hero-noise-flow ${duration}ms linear infinite`,
-            }
-          : {
-              backgroundImage: `url(${tile})`,
-              backgroundSize: "200% 200%",
-            }
-      }
-    />
+    >
+      <canvas ref={canvasRef} className="h-full w-full" />
+    </div>
   );
 }
 

@@ -16,9 +16,25 @@ export const sections: SectionContent[] = [
   {
     type: "hero",
     layout: "centered",
+    // background: {
+    //   type: "solid",
+    //   color: "#113355",
+    // },
+    // background: {
+    //   type: "svg-pattern",
+    //   pattern: "dots",
+    //   color: "#88bbff",
+    //   backgroundColor: "#113355",
+    //   opacity: 0.25,
+    // },
     background: {
-      type: "solid",
-      color: "#113355",
+      type: "procedural",
+      effect: "mesh-gradient",
+      palette: {
+        primary: "#113355",
+        secondary: "#88bbff",
+      },
+      speed: "fast",
     },
     slogan: {
       badge: "New",

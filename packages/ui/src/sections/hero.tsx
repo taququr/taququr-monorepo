@@ -162,6 +162,7 @@ function HeroBackground({ background, reducedMotion }: { background?: HeroBackgr
           data-variant="svg-pattern"
           aria-hidden
           className="absolute inset-0 overflow-hidden bg-background"
+          style={bg.backgroundColor ? { backgroundColor: bg.backgroundColor } : undefined}
         >
           <HeroPattern
             pattern={bg.pattern}

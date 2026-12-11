@@ -35,6 +35,7 @@ export type HeroBackground =
       type: "svg-pattern";
       pattern: HeroSvgPattern;
       color?: string;
+      backgroundColor?: string;
       opacity?: number;
       position?: "top" | "bottom" | "full";
     }

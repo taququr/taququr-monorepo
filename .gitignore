@@ -38,8 +38,8 @@ yarn-error.log*
 *.pem
 .project_structure.txt
 *-tasks.md
-*-tasks.md.backup
 *-specs.md
-*-specs.md.backup
 *-bugfix-adjustments.md
 *-reminders.md
+*.md.backup
+*.hermes.md

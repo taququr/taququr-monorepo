@@ -100,13 +100,63 @@ export interface HeroContent {
   visual?: HeroVisual;
 }
 
-/** Placeholder content for the CTA section (Task 6 refines this). */
-export interface CtaContent {
+/**
+ * A single CTA button. Rendered via `@taququr/ui` `Button` (via `asChild`
+ * when linking); `href` can be a URL, a `#anchor`, or `mailto:` / `tel:`.
+ */
+export interface CtaButton {
+  label: string;
+  href: string;
+  variant?: "default" | "outline" | "secondary" | "ghost"; // Button variant
+}
+
+export interface MainstreamCtaContent {
   type: "cta";
+  variant: "mainstream";
+  /** Required headline. */
+  catchphrase: string;
+  /** Optional sub-headline. */
+  subCatchphrase?: string;
+  /** Primary CTA button. */
+  button: CtaButton;
+  /** Optional secondary button, e.g. "learn more". */
+  secondaryButton?: CtaButton;
+}
+
+export interface EmailCaptureCtaContent {
+  type: "cta";
+  variant: "email-capture";
   headline: string;
   subtext?: string;
-  buttons?: { label: string; href: string; variant?: "primary" | "secondary" }[];
+  /** Email input placeholder. Default: `"you@example.com"`. */
+  placeholder?: string;
+  /** Submit button label. Default: `"Subscribe"`. */
+  submitLabel?: string;
+  /** Small print under the form. */
+  privacyNote?: string;
 }
+
+/** A single contact action rendered by the `contact` variant. */
+export interface ContactMethod {
+  /** e.g. "Email us". */
+  label: string;
+  /** `mailto:` / `tel:` / link. */
+  href: string;
+  /** Optional lucide icon key. */
+  icon?: "mail" | "phone" | "message-circle";
+}
+
+export interface ContactCtaContent {
+  type: "cta";
+  variant: "contact";
+  headline: string;
+  /** Optional subtext / contact prompt. */
+  subtext?: string;
+  /** Contact actions; at least one required. */
+  methods: ContactMethod[];
+}
+
+export type CtaContent = MainstreamCtaContent | EmailCaptureCtaContent | ContactCtaContent;
 
 /** Discriminated union of all section content shapes. */
 export type SectionContent = HeroContent | CtaContent;

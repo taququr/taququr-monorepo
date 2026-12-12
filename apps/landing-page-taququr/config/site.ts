@@ -48,8 +48,10 @@ export const sections: SectionContent[] = [
   },
   {
     type: "cta",
-    headline: "Ready to start?",
-    subtext: "Placeholder subtext — replace me.",
-    buttons: [{ label: "Get started", href: "#", variant: "primary" }],
+    variant: "mainstream",
+    catchphrase: "Ready to get started?",
+    subCatchphrase: "Join today and see what you've been missing.",
+    button: { label: "Get started", href: "#" },
+    secondaryButton: { label: "Learn more", href: "#features" },
   },
 ];

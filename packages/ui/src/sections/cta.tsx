@@ -37,7 +37,7 @@ export function Cta({ content, className }: { content: SectionContent; className
       id="cta"
       data-slot="section-cta"
       data-variant={content.variant}
-      className={cn("w-full border-t border-border bg-muted/50 py-20 md:py-24 lg:py-28", className)}
+      className={cn("w-full border-t border-border bg-muted/50 py-12 md:py-16", className)}
     >
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         <div
@@ -191,28 +191,28 @@ function EmailCaptureCta({ content }: { content: EmailCaptureCtaContent }) {
               if (status === "error") setStatus("idle");
             }}
           />
-          <div aria-live="polite" className="min-h-5">
-            {isInvalid && (
-              <FieldError id="cta-email-error" className="mt-1.5">
+          {isInvalid && (
+            <div aria-live="polite">
+              <FieldError id="cta-email-error" className="mt-1">
                 Please enter a valid email address.
               </FieldError>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
-        <Button type="submit" size="lg" disabled={isSubmitting} data-slot="cta-submit">
+        <Button type="submit" size="default" disabled={isSubmitting} data-slot="cta-submit">
           {isSubmitting ? "Submitting…" : submitLabel}
         </Button>
       </form>
 
-      <div aria-live="polite" role="status" className="min-h-5 text-sm">
+      <div aria-live="polite" role="status" className="empty:hidden text-sm">
         {status === "success" && (
           <p className="text-emerald-600 dark:text-emerald-400">Thanks! You&apos;re on the list.</p>
         )}
       </div>
 
       {content.privacyNote && (
-        <p data-slot="cta-privacy-note" className="max-w-md text-xs text-muted-foreground">
+        <p data-slot="cta-privacy-note" className="-mt-3 max-w-md text-xs text-muted-foreground">
           {content.privacyNote}
         </p>
       )}

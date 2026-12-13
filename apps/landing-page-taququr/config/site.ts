@@ -46,12 +46,29 @@ export const sections: SectionContent[] = [
       ],
     },
   },
+  // {
+  //   type: "cta",
+  //   variant: "mainstream",
+  //   catchphrase: "Ready to get started?",
+  //   subCatchphrase: "Join today and see what you've been missing.",
+  //   button: { label: "Get started", href: "#" },
+  //   secondaryButton: { label: "Learn more", href: "#features" },
+  // },
   {
     type: "cta",
-    variant: "mainstream",
-    catchphrase: "Ready to get started?",
-    subCatchphrase: "Join today and see what you've been missing.",
-    button: { label: "Get started", href: "#" },
-    secondaryButton: { label: "Learn more", href: "#features" },
+    variant: "email-capture",
+    headline: "Reach out to us",
+    privacyNote: "We do not spam, only gives what you opt in and what you want",
   },
+  // {
+  //   type: "cta",
+  //   variant: "contact",
+  //   headline: "Reach out to us",
+  //   methods: [
+  //     {
+  //       label: "email",
+  //       href: "#",
+  //     },
+  //   ],
+  // },
 ];

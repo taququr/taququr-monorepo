@@ -43,3 +43,4 @@ yarn-error.log*
 *-reminders.md
 *.md.backup
 *.hermes.md
+*.zed

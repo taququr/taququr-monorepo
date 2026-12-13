@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Footer, Header } from "@taququr/ui";
 
 import { headerConfig } from "@/config/header";
+import { footerConfig } from "@/config/footer";
 import { ThemeProvider } from "@/components/theme-provider";
 
 import "./globals.css";
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <Header config={headerConfig} />
           {children}
-          <Footer />
+          <Footer config={footerConfig} />
         </ThemeProvider>
       </body>
     </html>

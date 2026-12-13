@@ -215,6 +215,69 @@ export interface HeaderConfig {
 }
 
 /**
+ * The `Footer` component is rendered from the page layout (not from
+ * `config.sections`) and is driven entirely by a single `FooterConfig`
+ * object: one component, every variant selected from config. Like the
+ * header, it is chrome — deliberately excluded from the `SectionType` /
+ * `SectionContent` union.
+ *
+ * The *type* lives here; the *instance* is authored in the app's config
+ * folder (e.g. `apps/landing-page-taququr/config/footer.ts`) and passed to
+ * `<Footer />` from the root layout.
+ */
+
+export interface FooterBrand {
+  /** Product/site name, e.g. "Taququr". */
+  name: string;
+  /** Home link for the brand block; defaults to the site root when omitted. */
+  href?: string;
+  /** Logo image URL; mirrors `HeaderLogo.image`. */
+  image?: string;
+  /** Short tagline rendered under/next to the brand name. */
+  tagline?: string;
+}
+
+export interface FooterLinkGroup {
+  /** Column heading, e.g. "Product". Rendered when present. */
+  title?: string;
+  links: Array<{ label: string; href: string }>;
+}
+
+export interface FooterSocial {
+  /** Brand key resolved to its `lucide-brands` icon component by the footer. */
+  icon: "github" | "twitter" | "linkedin" | "instagram" | "youtube" | "facebook"
+      | "slack" | "figma" | "dribbble" | "gitlab" | "twitch" | "trello"
+      | "pocket" | "codepen" | "codesandbox" | "chrome" | "framer";
+  /** Accessible name, e.g. the platform label for screen readers. */
+  label: string;
+  href: string;
+}
+
+export interface FooterAction {
+  label: string;
+  /** Any URL; e.g. "#top" for a back-to-top action. */
+  href: string;
+}
+
+export interface FooterConfig {
+  /** Layout variant: compact single-row, or full sitemap with link columns. */
+  variant: "minimal" | "sitemap";
+  /** Brand block (name/logo/tagline); rendered in both variants. */
+  brand?: FooterBrand;
+  /** Standalone tagline line, independent of the brand block's tagline. */
+  tagline?: string;
+  /** Link columns; used by the sitemap variant. */
+  linkGroups?: FooterLinkGroup[];
+  /** Social icon links; usable in either variant. */
+  socials?: FooterSocial[];
+  /** Right-side action buttons; minimal-variant slot, e.g. back-to-top. */
+  actions?: FooterAction[];
+  /** Copyright line; `year` defaults to the current year and is resolved
+   * client-side so the markup stays hydration-safe. */
+  copyright?: { text?: string; year?: number };
+}
+
+/**
  * Every section component accepts the full `SectionContent` union and narrows
  * on `content.type` internally. This keeps the registry a plain
  * `Record<SectionType, SectionComponent>` while still giving each component

@@ -69,51 +69,43 @@ const SOCIAL_ICONS: Record<FooterSocial["icon"], LucideIcon> = {
 /* ------------------------------------------------------------------ */
 
 /**
- * Brand block: logo image when configured, otherwise the brand name as
- * text — mirroring the header's `Logo` treatment. The block links to the
- * site root (`brand.href ?? "/"`), with the optional brand tagline (and
- * the standalone config tagline) rendered underneath.
+ * Resolves the current year client-side only. The footer renders on the
+ * server too, so the auto-year is set after mount: server markup gets a
+ * stable year-less value instead of calling `new Date()` during SSR render
+ * (which would mismatch the client's first paint).
  */
-function BrandBlock({
+function useCopyrightYear(): number | null {
+  const [year, setYear] = React.useState<number | null>(null);
+
+  React.useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
+
+  return year;
+}
+
+/**
+ * The default copyright line — `© {year} {brand name}`, or the configured
+ * logo image inline in place of the name when `brand.image` is set. `brand.href`
+ * is intentionally not used as a link target: the brand appears ONLY in the
+ * copyright line (no separate brand block anywhere else).
+ */
+function CopyrightLine({
   brand,
-  tagline,
+  year,
 }: {
   brand?: FooterBrand;
-  tagline?: string;
+  year: number | null;
 }) {
-  if (!brand && !tagline) return null;
-
   return (
-    <div data-slot="footer-brand" className="flex flex-col gap-1">
-      {brand && (
-        <a
-          href={brand.href ?? "/"}
-          aria-label={brand.name}
-          className={cn(
-            "flex w-fit items-center gap-2 rounded-lg text-foreground transition-opacity outline-none hover:opacity-80",
-            "focus-visible:ring-3 focus-visible:ring-ring/50",
-          )}
-        >
-          {brand.image ? (
-            <img src={brand.image} alt="" className="h-6 w-auto" />
-          ) : (
-            <Paragraph size="base" weight="semibold" className="tracking-tight">
-              {brand.name}
-            </Paragraph>
-          )}
-        </a>
+    <>
+      © {year !== null ? `${year} ` : ""}
+      {brand?.image ? (
+        <img src={brand.image} alt="" className="h-6 w-auto" />
+      ) : (
+        (brand?.name ?? "")
       )}
-      {brand?.tagline && (
-        <Paragraph size="sm" data-slot="footer-brand-tagline">
-          {brand.tagline}
-        </Paragraph>
-      )}
-      {tagline && (
-        <Paragraph size="sm" data-slot="footer-tagline">
-          {tagline}
-        </Paragraph>
-      )}
-    </div>
+    </>
   );
 }
 
@@ -210,49 +202,35 @@ function FooterActions({ actions }: { actions?: FooterAction[] }) {
 }
 
 /**
- * Copyright bar: "© {year} {brand name}" by default. `copyright.text`
- * overrides the whole default line; `copyright.year` overrides the year.
- *
- * **Hydration safety**: this footer renders on the server too, so the
- * auto-year is only resolved client-side after mount. Server markup gets
- * a stable year-less placeholder instead of calling `new Date()` during
- * SSR render (which would mismatch the client's first paint).
+ * The copyright line as a paragraph, shared by both variants.
+ * `copyright.text` overrides the whole default line; `copyright.year`
+ * overrides the year (otherwise resolved client-side — see
+ * `useCopyrightYear`). `className` carries the variant-specific framing:
+ * the sitemap bar's `mt-8 border-t border-border pt-6` divider, or no
+ * divider at all inside the minimal row.
  */
-function CopyrightBar({
+function CopyrightParagraph({
   brand,
   copyright,
+  className,
 }: {
   brand?: FooterBrand;
   copyright?: FooterConfig["copyright"];
+  className?: string;
 }) {
-  const [year, setYear] = React.useState<number | null>(null);
-
-  React.useEffect(() => {
-    setYear(new Date().getFullYear());
-  }, []);
+  const year = useCopyrightYear();
 
   if (copyright?.text) {
     return (
-      <Paragraph
-        size="xs"
-        data-slot="footer-copyright"
-        className="mt-8 border-t border-border pt-6"
-      >
+      <Paragraph size="xs" data-slot="footer-copyright" className={className}>
         {copyright.text}
       </Paragraph>
     );
   }
 
-  const resolvedYear = copyright?.year ?? year;
-
   return (
-    <Paragraph
-      size="xs"
-      data-slot="footer-copyright"
-      className="mt-8 border-t border-border pt-6"
-    >
-      © {resolvedYear !== null ? `${resolvedYear} ` : ""}
-      {brand?.name ?? ""}
+    <Paragraph size="xs" data-slot="footer-copyright" className={className}>
+      <CopyrightLine brand={brand} year={copyright?.year ?? year} />
     </Paragraph>
   );
 }
@@ -262,18 +240,20 @@ function CopyrightBar({
 /* ------------------------------------------------------------------ */
 
 /**
- * Minimal footer: brand + tagline strip on the left; actions and/or
- * socials on the right from config — the right side is simply empty when
- * neither is configured.
+ * Minimal footer: ONE single-row section. The left side is the copyright
+ * run (default line, inline logo when `brand.image` is set, or the
+ * `copyright.text` override); the right side holds actions and/or socials
+ * from config — simply empty (degrades gracefully) when neither is
+ * configured. No separate copyright bar and no divider inside this row.
  */
 function MinimalFooter({
   brand,
-  tagline,
+  copyright,
   socials,
   actions,
 }: {
   brand?: FooterBrand;
-  tagline?: string;
+  copyright?: FooterConfig["copyright"];
   socials?: FooterSocial[];
   actions?: FooterAction[];
 }) {
@@ -283,9 +263,9 @@ function MinimalFooter({
   return (
     <div
       data-slot="footer-minimal"
-      className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center"
+      className="flex flex-col items-center justify-between gap-4 md:items-start md:flex-row md:items-center"
     >
-      <BrandBlock brand={brand} tagline={tagline} />
+      <CopyrightParagraph brand={brand} copyright={copyright} />
       {hasRightSide && (
         <div className="flex flex-wrap items-center gap-4">
           <FooterActions actions={actions} />
@@ -301,44 +281,37 @@ function MinimalFooter({
 /* ------------------------------------------------------------------ */
 
 /**
- * Sitemap footer ("nav wall"): optional brand block + socials row on top,
- * then a responsive grid of titled link columns. The copyright bar is
- * rendered by the `Footer` shell underneath the variant content.
+ * Sitemap footer ("nav wall"): optional socials row on top (no brand block
+ * — the brand appears only in the copyright bar), then a centered,
+ * responsive grid of titled link columns: one column below `md`, four
+ * columns from `md` up. The full-width copyright bar with its divider is
+ * rendered by the `Footer` shell underneath this variant's content only.
  */
 function SitemapFooter({
-  brand,
-  tagline,
   socials,
   linkGroups,
 }: {
-  brand?: FooterBrand;
-  tagline?: string;
   socials?: FooterSocial[];
   linkGroups?: FooterLinkGroup[];
 }) {
-  const hasHeader = Boolean(
-    brand || tagline || (socials && socials.length > 0),
-  );
+  const hasSocials = Boolean(socials && socials.length > 0);
   const hasColumns = Boolean(linkGroups && linkGroups.length > 0);
 
-  if (!hasHeader && !hasColumns) return null;
+  if (!hasSocials && !hasColumns) return null;
 
   return (
     <div data-slot="footer-sitemap" className="flex flex-col gap-10">
-      {hasHeader && (
-        <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-          <BrandBlock brand={brand} tagline={tagline} />
-          <SocialRow socials={socials} />
-        </div>
-      )}
+      {hasSocials && <SocialRow socials={socials} />}
       {hasColumns && (
-        <div
-          data-slot="footer-link-grid"
-          className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-4"
-        >
-          {linkGroups!.map((group, index) => (
-            <LinkColumn key={group.title ?? `group-${index}`} group={group} />
-          ))}
+        <div className="mx-auto max-w-7xl">
+          <div
+            data-slot="footer-link-grid"
+            className="grid grid-cols-1 gap-y-8 md:grid-cols-4 md:gap-x-6"
+          >
+            {linkGroups!.map((group, index) => (
+              <LinkColumn key={group.title ?? `group-${index}`} group={group} />
+            ))}
+          </div>
         </div>
       )}
     </div>
@@ -358,6 +331,13 @@ function SitemapFooter({
  * architecture. Like the header, it is chrome and deliberately excluded
  * from the `SectionType` / `SectionContent` union and any registry.
  *
+ * The brand appears ONLY in the copyright line (no separate brand block):
+ * `brand.image` replaces the name with a small inline logo. The shell
+ * renders the variant content and frames it with tighter padding; the
+ * sitemap variant additionally gets a full-width, divided copyright bar
+ * underneath, while the minimal variant merges the copyright into its
+ * single row (no separate bar, no divider).
+ *
  * Renders a `<footer>` landmark with `data-slot="footer"` / `data-variant`
  * hooks for styling; social links carry their config label as aria-label.
  * No ThemeToggle here — it belongs to the header only.
@@ -369,32 +349,32 @@ export function Footer({
   config: FooterConfig;
   className?: string;
 }) {
-  const { variant, brand, tagline, linkGroups, socials, actions, copyright } =
-    config;
+  const { variant, brand, linkGroups, socials, actions, copyright } = config;
 
   return (
     <footer
       data-slot="footer"
       data-variant={variant}
-      className={cn("w-full border-t border-border py-10 md:py-14", className)}
+      className={cn("w-full border-t border-border py-6 md:py-8", className)}
     >
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         {variant === "minimal" ? (
           <MinimalFooter
             brand={brand}
-            tagline={tagline}
+            copyright={copyright}
             socials={socials}
             actions={actions}
           />
         ) : (
-          <SitemapFooter
-            brand={brand}
-            tagline={tagline}
-            socials={socials}
-            linkGroups={linkGroups}
-          />
+          <>
+            <SitemapFooter socials={socials} linkGroups={linkGroups} />
+            <CopyrightParagraph
+              brand={brand}
+              copyright={copyright}
+              className="mt-8 border-t border-border pt-6"
+            />
+          </>
         )}
-        <CopyrightBar brand={brand} copyright={copyright} />
       </div>
     </footer>
   );

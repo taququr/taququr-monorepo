@@ -233,8 +233,6 @@ export interface FooterBrand {
   href?: string;
   /** Logo image URL; mirrors `HeaderLogo.image`. */
   image?: string;
-  /** Short tagline rendered under/next to the brand name. */
-  tagline?: string;
 }
 
 export interface FooterLinkGroup {
@@ -262,10 +260,8 @@ export interface FooterAction {
 export interface FooterConfig {
   /** Layout variant: compact single-row, or full sitemap with link columns. */
   variant: "minimal" | "sitemap";
-  /** Brand block (name/logo/tagline); rendered in both variants. */
+  /** Brand block (name/logo); rendered in both variants. */
   brand?: FooterBrand;
-  /** Standalone tagline line, independent of the brand block's tagline. */
-  tagline?: string;
   /** Link columns; used by the sitemap variant. */
   linkGroups?: FooterLinkGroup[];
   /** Social icon links; usable in either variant. */

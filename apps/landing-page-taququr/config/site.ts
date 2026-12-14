@@ -58,6 +58,7 @@ export const sections: SectionContent[] = [
     type: "cta",
     variant: "email-capture",
     headline: "Reach out to us",
+    subtext: "Placeholder tagline — replace me.",
     privacyNote: "We do not spam, only gives what you opt in and what you want",
   },
   // {

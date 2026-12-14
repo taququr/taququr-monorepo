@@ -13,7 +13,6 @@ import type { FooterConfig } from "@taququr/ui";
 export const footerConfig: FooterConfig = {
   variant: "minimal",
   brand: { name: "Taququr", href: "#top" },
-  tagline: "Placeholder tagline — replace me.",
   socials: [{ icon: "github", label: "GitHub", href: "#" }],
   actions: [{ label: "Back to top", href: "#top" }],
   copyright: {},

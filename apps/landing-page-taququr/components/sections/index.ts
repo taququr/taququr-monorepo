@@ -1,4 +1,4 @@
-import { Cta, Hero } from "@taququr/ui";
+import { Cta, FaqSection, Hero, PricingSection } from "@taququr/ui";
 import type { SectionRegistry } from "@taququr/ui";
 
 /**
@@ -11,5 +11,7 @@ import type { SectionRegistry } from "@taququr/ui";
  */
 export const sectionRegistry: SectionRegistry = {
   hero: Hero,
+  pricing: PricingSection,
+  faq: FaqSection,
   cta: Cta,
 };

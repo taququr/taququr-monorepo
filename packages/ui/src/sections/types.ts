@@ -9,7 +9,7 @@ import type { ComponentType } from "react";
  * New section types (e.g. `features`, `testimonials`) are added here as the
  * system grows (see Task 8).
  */
-export type SectionType = "hero" | "cta";
+export type SectionType = "hero" | "pricing" | "faq" | "cta";
 
 export type HeroOverlayPreset = "none" | "light" | "medium" | "dark";
 
@@ -101,6 +101,64 @@ export interface HeroContent {
 }
 
 /**
+ * A single plan card in the pricing grid. Plain-JSON serializable (no
+ * functions), so it can live directly in a config file.
+ */
+export interface PricingCardConfig {
+  /** Plan name, e.g. "Starter". */
+  name: string;
+  /** Price; numbers render as-is, strings allow free-form labels ("Free", "Custom"). */
+  price: number | string;
+  /** Currency symbol or code shown before the price, e.g. "$". Omit for custom pricing. */
+  currency?: string;
+  /** Billing period shown after the price, e.g. "/month". */
+  period?: string;
+  /** Optional short description of the plan under its name. */
+  description?: string;
+  /** Feature bullets rendered with check icons. */
+  features: string[];
+  /** Card CTA button; omit when the plan has no action. `href` can be a URL or `#anchor`. */
+  cta?: { label: string; href: string };
+  /** Flags the card for emphasis (ring + shadow + "Recommended" badge). */
+  recommended?: boolean;
+}
+
+/**
+ * The pricing section content — a centered heading plus a responsive grid of
+ * plan cards. Sits between the hero and the FAQ/CTA band in page order.
+ */
+export interface PricingContent {
+  type: "pricing";
+  /** Section heading; rendered as an `h2`. */
+  heading: string;
+  /** Optional supporting line under the heading (muted). */
+  subheading?: string;
+  /** Plan cards; rendered in a `1 → 2 → 3` column responsive grid. */
+  cards: PricingCardConfig[];
+}
+
+/** A single FAQ question/answer pair. */
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+/**
+ * The FAQ section content. The `Faq` component lands in a later task; the
+ * types live here now so the registry and config shapes stay complete and
+ * the union keeps compiling.
+ */
+export interface FaqContent {
+  type: "faq";
+  /** Section heading; rendered as an `h2`. */
+  heading: string;
+  /** Optional supporting line under the heading (muted). */
+  subheading?: string;
+  /** Question/answer pairs. */
+  items: FaqItem[];
+}
+
+/**
  * A single CTA button. Rendered via `@taququr/ui` `Button` (via `asChild`
  * when linking); `href` can be a URL, a `#anchor`, or `mailto:` / `tel:`.
  */
@@ -159,7 +217,7 @@ export interface ContactCtaContent {
 export type CtaContent = MainstreamCtaContent | EmailCaptureCtaContent | ContactCtaContent;
 
 /** Discriminated union of all section content shapes. */
-export type SectionContent = HeroContent | CtaContent;
+export type SectionContent = HeroContent | PricingContent | FaqContent | CtaContent;
 
 /**
  * The `Header` component is rendered from the page layout (not from

@@ -38,7 +38,6 @@ yarn-error.log*
 *.pem
 .project_structure.txt
 *-tasks.md
-*-specs.md
 *-handoff.md
 *-bugfix-adjustments.md
 *-reminders.md

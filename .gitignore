@@ -44,3 +44,6 @@ yarn-error.log*
 *.md.backup
 *.hermes.md
 *.zed
+plan.md
+hero-image.png
+hero-video.mp4

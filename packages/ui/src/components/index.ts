@@ -1,4 +1,5 @@
 // Barrel file for npm package exports
+export * from "./accordion";
 export * from "./alert-dialog";
 export * from "./badge";
 export * from "./button";

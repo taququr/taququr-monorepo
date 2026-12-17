@@ -1,10 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { Accordion } from "radix-ui";
 import { motion, type Variants } from "framer-motion";
-import { ChevronDown } from "lucide-react";
 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "../components/accordion";
 import { Heading, Paragraph } from "../components/typography";
 import { cn } from "../lib/utils";
 import type { FaqContent, SectionContent } from "./types";
@@ -49,10 +53,11 @@ const listVariants: Variants = {
 
 /**
  * Config-driven FAQ section: centered heading + optional subheading + a
- * collapsible question/answer list built on Radix Accordion (single-open,
- * every item closable via `collapsible`). Content enter/exit is a pure CSS
- * grid-rows height + opacity transition (~200ms) driven by the Radix
- * `data-state` attributes; all motion respects `prefers-reduced-motion`.
+ * collapsible question/answer list built on the Shadcn/ui Accordion
+ * component (single-open, every item closable via `collapsible`). Open/close
+ * motion is CSS height animation (`animate-accordion-down/up` from
+ * tw-animate-css) driven by the Radix `data-state` attributes; the list
+ * entrance is framer-motion and respects `prefers-reduced-motion`.
  *
  * Accessibility (aria-expanded / aria-controls, ArrowUp/Down/Home/End) comes
  * from Radix natively — nothing here reimplements or interferes with it.
@@ -93,42 +98,26 @@ export function FaqSection({ content, className }: { content: SectionContent; cl
             ? { initial: false, animate: false }
             : { initial: "hidden", animate: "visible", variants: listVariants })}
         >
-          <Accordion.Root type="single" collapsible className="flex flex-col gap-3">
+          <Accordion type="single" collapsible className="flex flex-col gap-3">
             {content.items.map((item, index) => (
-              <Accordion.Item
+              <AccordionItem
                 key={`faq-${index}`}
                 value={`faq-${index}`}
                 data-slot="faq-item"
-                className="rounded-lg border border-border bg-card"
+                className="rounded-lg border border-border bg-card last:border-b"
               >
-                {/* `Header` renders the question's semantic heading (`h3`), so
-                    the trigger only carries a styled span. */}
-                <Accordion.Header data-slot="faq-header">
-                  <Accordion.Trigger
-                    data-slot="faq-trigger"
-                    className="group flex w-full cursor-pointer items-center justify-between gap-4 rounded-t-lg px-5 py-4 text-left text-base font-medium text-foreground outline-none transition-colors hover:bg-muted/50 focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-lg"
-                  >
-                    <span>{item.question}</span>
-                    <ChevronDown
-                      aria-hidden
-                      className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none group-data-[state=open]:rotate-180"
-                    />
-                  </Accordion.Trigger>
-                </Accordion.Header>
-                <Accordion.Content
-                  data-slot="faq-content"
-                  forceMount
-                  className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none data-[state=open]:grid-rows-[1fr]"
+                <AccordionTrigger
+                  data-slot="faq-trigger"
+                  className="px-5 py-4 text-base hover:no-underline sm:text-lg"
                 >
-                  <div className="overflow-hidden opacity-0 transition-opacity duration-200 motion-reduce:transition-none data-[state=open]:opacity-100">
-                    <Paragraph size="base" data-slot="faq-answer" className="px-5 pt-1 pb-5">
-                      {item.answer}
-                    </Paragraph>
-                  </div>
-                </Accordion.Content>
-              </Accordion.Item>
+                  <span>{item.question}</span>
+                </AccordionTrigger>
+                <AccordionContent data-slot="faq-answer" className="px-5">
+                  <Paragraph size="base">{item.answer}</Paragraph>
+                </AccordionContent>
+              </AccordionItem>
             ))}
-          </Accordion.Root>
+          </Accordion>
         </motion.div>
       </div>
     </section>

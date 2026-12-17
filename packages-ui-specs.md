@@ -168,7 +168,7 @@ Config-driven page sections. Body sections render from `config.sections` via the
 
 ### FaqSection — `faq.tsx`
 
-**Status:** implemented · **What it is:** config-driven FAQ section — single-open Radix accordion in a centered column.
+**Status:** implemented · **What it is:** config-driven FAQ section — single-open **Shadcn/ui** Accordion (`components/accordion.tsx`) in a centered column.
 
 | Prop                 | Type         | Default    | Notes                                                |
 | -------------------- | ------------ | ---------- | ---------------------------------------------------- |
@@ -182,9 +182,10 @@ Config-driven page sections. Body sections render from `config.sections` via the
 
 - Markup: `<section id="faq" data-slot="section-faq">` — full-width container, `py-16 md:py-24`.
 - Header: centered `h2` + optional subheading (same pattern as PricingSection).
-- Accordion: `Accordion.Root type="single" collapsible`, `max-w-3xl` centered column.
-- Item styling: rounded border card (`bg-card border-border`); full-width trigger with `ChevronDown` rotating 180° when open.
-- Animation: `forceMount` + CSS grid-rows transition (`grid-rows-[0fr] → [1fr]`, 200ms) + opacity fade — no layout shifts; list entrance via framer-motion.
+- Accordion: shared `Accordion` component (shadcn/ui, `components/accordion.tsx`) with `type="single" collapsible`, `max-w-3xl` centered column.
+- Item styling: rounded border card (`bg-card border-border`) via per-section `className` override; trigger gets `px-5 py-4`, `hover:no-underline`; chevron rotation comes from the component's `[&[data-state=open]>svg]:rotate-180`.
+- Animation: open/close is CSS height animation via `animate-accordion-down` / `animate-accordion-up` (keyframes ship with `tw-animate-css@1.4.0`, imported in the app's `globals.css` — no `theme.css` entry needed); list entrance via framer-motion.
+- Answer text renders through `Paragraph size="base"` (typography matches Pricing/FAQ conventions).
 - A11y: Radix provides keyboard nav (ArrowUp/Down/Enter/Space), `aria-expanded`/`aria-controls`, focus management for free.
 - Present in the section registry (`sectionRegistry.faq`) and in `config/site.ts`.
 
@@ -305,6 +306,19 @@ Also exports `headingVariants` and `paragraphVariants`.
 | ------------- | -------------------------- | ------------ |
 | `orientation` | `horizontal` \| `vertical` | `horizontal` |
 | `decorative`  | `boolean`                  | `true`       |
+
+### Accordion — `accordion.tsx`
+
+**What it is:** vendored shadcn/ui Accordion (`"use client"`) — the single source of truth for accordion styling in this package. Built on the bundled `radix-ui` package; re-exports `AccordionPrimitive` for typing convenience. Hand-added from the shadcn registry (no `components.json` / shadcn CLI in this repo).
+
+| Component          | Notes                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------- |
+| `Accordion`        | Root — pass Radix `type`/`collapsible` etc.                                                              |
+| `AccordionItem`    | Item; default class is a flat separator (`border-b last:border-b-0`) — override via `className` for card looks |
+| `AccordionTrigger` | Wraps `Radix.Header` (renders the semantic heading) + trigger with a `ChevronDown` that rotates 180° when open; focus-visible ring included |
+| `AccordionContent` | Animated panel using `animate-accordion-down` / `animate-accordion-up` (tw-animate-css keyframes); inner `pt-0 pb-4` wrapper |
+
+Gotchas: the trigger's shadcn default includes `hover:underline` — sections wanting a card/trigger-button look should add `hover:no-underline`. Requires `tw-animate-css` (already in the app) for the height keyframes.
 
 ### Dialog — `dialog.tsx`
 

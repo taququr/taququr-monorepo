@@ -10,6 +10,7 @@ import {
   AccordionTrigger,
 } from "../components/accordion";
 import { Heading, Paragraph } from "../components/typography";
+import { SECTION_CONTAINER } from "../lib/layout";
 import { cn } from "../lib/utils";
 import type { FaqContent, SectionContent } from "./types";
 
@@ -65,7 +66,7 @@ const listVariants: Variants = {
  * Accepts the full `SectionContent` union (so it can live in the registry)
  * and narrows on `content.type`, warning and rendering nothing otherwise.
  */
-export function FaqSection({ content, className }: { content: SectionContent; className?: string }) {
+export function FaqSection({ content, className, maxWidth }: { content: SectionContent; className?: string; maxWidth?: string }) {
   const reducedMotion = usePrefersReducedMotion();
 
   if (content.type !== "faq") {
@@ -75,7 +76,7 @@ export function FaqSection({ content, className }: { content: SectionContent; cl
 
   return (
     <section id="faq" data-slot="section-faq" className={cn("w-full py-16 md:py-24", className)}>
-      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
+      <div className={cn(SECTION_CONTAINER, maxWidth)}>
         <div className="flex flex-col items-center gap-4 text-center">
           <Heading level="h2" data-slot="faq-heading" className="max-w-2xl">
             {content.heading}

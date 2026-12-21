@@ -16,22 +16,23 @@ validateSections(sections);
 export default function Home() {
   return (
     <main className="flex flex-1 flex-col">
-      {sections.map((section, i) => {
-        const Section = sectionRegistry[section.type];
+      {sections.map((entry, i) => {
+        const Section = sectionRegistry[entry.content.type];
 
         // Safety net for anything that slips past the type checker: warn
         // and skip rather than crash.
         if (!Section) {
           console.warn(
-            `[landing-page] Unknown section type "${section.type}" — skipping.`,
+            `[landing-page] Unknown section type "${entry.content.type}" — skipping.`,
           );
           return null;
         }
 
         return (
           <Section
-            key={`${section.type}-${i}`}
-            content={section}
+            key={`${entry.content.type}-${i}`}
+            content={entry.content}
+            maxWidth={entry.maxWidth}
           />
         );
       })}

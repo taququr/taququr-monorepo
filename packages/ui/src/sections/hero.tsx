@@ -7,6 +7,7 @@ import { Star } from "lucide-react";
 import { Badge } from "../components/badge";
 import { Button } from "../components/button";
 import { Heading, Paragraph } from "../components/typography";
+import { SECTION_CONTAINER } from "../lib/layout";
 import { cn } from "../lib/utils";
 import { HeroOverlay } from "./hero-overlay";
 import { HeroPattern } from "./hero-patterns";
@@ -388,7 +389,7 @@ const LAYOUT_CLASS: Record<HeroLayout, string> = {
 /**
  * Config-driven hero section.
  */
-export function Hero({ content, className }: { content: SectionContent; className?: string }) {
+export function Hero({ content, className, maxWidth }: { content: SectionContent; className?: string; maxWidth?: string }) {
   const reducedMotion = usePrefersReducedMotion();
 
   if (content.type !== "hero") {
@@ -409,7 +410,7 @@ export function Hero({ content, className }: { content: SectionContent; classNam
       <HeroBackground background={hero.background} reducedMotion={reducedMotion} />
 
       {/* Axis 3: layout — where content sits */}
-      <div className="relative z-10 mx-auto w-full px-4 sm:px-6 lg:px-8">
+      <div className={cn("relative z-10", SECTION_CONTAINER, maxWidth)}>
         <div className={cn("flex flex-col gap-5", LAYOUT_CLASS[layout])}>
           {hero.slogan && <HeroSlogan slogan={hero.slogan} layout={layout} reducedMotion={reducedMotion} />}
 

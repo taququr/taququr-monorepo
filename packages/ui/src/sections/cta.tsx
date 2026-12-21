@@ -12,6 +12,7 @@ import { Button } from "../components/button";
 import { FieldError } from "../components/field";
 import { Input } from "../components/input";
 import { Heading, Paragraph } from "../components/typography";
+import { SECTION_CONTAINER } from "../lib/layout";
 import { cn } from "../lib/utils";
 
 /**
@@ -26,7 +27,7 @@ import { cn } from "../lib/utils";
  * Accepts the full `SectionContent` union (so it can live in the registry) and
  * narrows on `content.type`, then on `content.variant`.
  */
-export function Cta({ content, className }: { content: SectionContent; className?: string }) {
+export function Cta({ content, className, maxWidth }: { content: SectionContent; className?: string; maxWidth?: string }) {
   if (content.type !== "cta") {
     console.warn("[Cta] received non-cta content — rendering nothing.");
     return null;
@@ -39,7 +40,7 @@ export function Cta({ content, className }: { content: SectionContent; className
       data-variant={content.variant}
       className={cn("w-full border-t border-border bg-muted/50 py-12 md:py-16", className)}
     >
-      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
+      <div className={cn(SECTION_CONTAINER, maxWidth)}>
         <div
           data-slot="cta-content"
           data-variant={content.variant}

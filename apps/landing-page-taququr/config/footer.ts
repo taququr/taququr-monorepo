@@ -15,7 +15,7 @@ export const footerConfig: FooterConfig = {
   brand: { name: "Taququr", href: "#top" },
   socials: [{ icon: "github", label: "GitHub", href: "#" }],
   actions: [{ label: "Back to top", href: "#top" }],
-  copyright: {},
+  copyright: { text: "© 2026 Taququr", year: 2026 },
   // variant: "sitemap",
   // linkGroups: [
   //   {

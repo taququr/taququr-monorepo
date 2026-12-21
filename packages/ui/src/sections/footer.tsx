@@ -24,6 +24,7 @@ import type { LucideIcon } from "lucide-react";
 
 import { Button } from "../components/button";
 import { Paragraph } from "../components/typography";
+import { SECTION_CONTAINER } from "../lib/layout";
 import { cn } from "../lib/utils";
 import type {
   FooterAction,
@@ -357,7 +358,7 @@ export function Footer({
       data-variant={variant}
       className={cn("w-full border-t border-border py-6 md:py-8", className)}
     >
-      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
+      <div className={cn(SECTION_CONTAINER)}>
         {variant === "minimal" ? (
           <MinimalFooter
             brand={brand}

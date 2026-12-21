@@ -170,7 +170,7 @@ Config-driven page sections. Body sections render from `config.sections` via the
 
 - Markup: `<section id="pricing" data-slot="section-pricing">` — content container capped by the shared `SECTION_CONTAINER` recipe (`max-w-7xl`, centered), `py-16 md:py-24`.
 - Header: centered `h2` + optional muted subheading (`Paragraph`, max-w-xl centered).
-- Cards: `flex flex-wrap gap-6` container; each card wrapper carries `grow basis-full sm:basis-1/2 lg:basis-1/3` — the same 1 → 2 → 3 steps as the old grid, but cards grow into leftover space (no dead tracks); equal row heights via cross-axis stretch + the card's `h-full`.
+- Cards: `flex flex-wrap gap-6` container; each card wrapper carries `grow basis-full md:basis-[calc(33.33%-1rem)]` — two-state scheme (audit 8.5 round 3, Finding 2): stacked full-width on mobile, three-across at `md`+ (4+ cards: third row grows full-width). The basis is gap-aware — percentage `basis-*` resolves against the container *without* subtracting gaps, so each card sheds one gap's share (2 × `gap-6` ÷ 3 = 1rem): 3 × (33.33% − 1rem) + 2 × 1.5rem = exactly 100% → no premature wrap. `grow` keeps cards growing into leftover space (no dead tracks); equal row heights via cross-axis stretch + the card's `h-full`.
 - Recommended card: `border-primary/40 shadow-lg ring-2 ring-primary/50` + `Badge variant="sky"` "Recommended" pill.
 - Motion: staggered fade/slide-up entrance (`staggerChildren: 0.08`); `prefers-reduced-motion` respected.
 - Present in the section registry (`sectionRegistry.pricing`) and in `config/site.ts`.

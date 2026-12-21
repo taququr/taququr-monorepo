@@ -45,7 +45,11 @@ function usePrefersReducedMotion(): boolean {
  */
 const listVariants: Variants = {
   hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, delay: 0.1, ease: "easeOut" } },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, delay: 0.1, ease: "easeOut" },
+  },
 };
 
 /* ------------------------------------------------------------------ */
@@ -66,7 +70,15 @@ const listVariants: Variants = {
  * Accepts the full `SectionContent` union (so it can live in the registry)
  * and narrows on `content.type`, warning and rendering nothing otherwise.
  */
-export function FaqSection({ content, className, maxWidth }: { content: SectionContent; className?: string; maxWidth?: string }) {
+export function FaqSection({
+  content,
+  className,
+  maxWidth,
+}: {
+  content: SectionContent;
+  className?: string;
+  maxWidth?: string;
+}) {
   const reducedMotion = usePrefersReducedMotion();
 
   if (content.type !== "faq") {
@@ -75,7 +87,11 @@ export function FaqSection({ content, className, maxWidth }: { content: SectionC
   }
 
   return (
-    <section id="faq" data-slot="section-faq" className={cn("w-full py-16 md:py-24", className)}>
+    <section
+      id="faq"
+      data-slot="section-faq"
+      className={cn("w-full py-16 md:py-24", className)}
+    >
       <div className={cn(SECTION_CONTAINER, maxWidth)}>
         <div className="flex flex-col items-center gap-4 text-center">
           <Heading level="h2" data-slot="faq-heading" className="max-w-2xl">
@@ -94,10 +110,14 @@ export function FaqSection({ content, className, maxWidth }: { content: SectionC
 
         <motion.div
           data-slot="faq-list"
-          className="mx-auto mt-12 max-w-3xl"
+          className="mx-auto mt-12 w-full"
           {...(reducedMotion
             ? { initial: false, animate: false }
-            : { initial: "hidden", animate: "visible", variants: listVariants })}
+            : {
+                initial: "hidden",
+                animate: "visible",
+                variants: listVariants,
+              })}
         >
           <Accordion type="single" collapsible className="flex flex-col gap-3">
             {content.items.map((item, index) => (

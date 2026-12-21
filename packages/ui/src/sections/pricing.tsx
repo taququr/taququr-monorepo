@@ -183,7 +183,7 @@ export function PricingSection({ content, className, maxWidth }: { content: Sect
           {content.cards.map((card) => (
             <motion.div
               key={card.name}
-              className="grow basis-full sm:basis-1/2 lg:basis-1/3"
+              className="grow basis-full md:basis-[calc(33.33%-1rem)]"
               {...(reducedMotion ? {} : { variants: cardItemVariants })}
             >
               <PricingCard card={card} />

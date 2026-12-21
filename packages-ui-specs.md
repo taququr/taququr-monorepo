@@ -12,7 +12,7 @@ One shared library: styled React primitives + config-driven landing sections, bu
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Name      | `@taququr/ui`                                                                                                                               |
 | Version   | 0.3.1                                                                                                                                       |
-| Entry     | `src/index.ts` (barrel: `components`, `sections`, `lib/utils`)                                                                              |
+| Entry     | `src/index.ts` (barrel: `components`, `sections`, `lib/layout`, `lib/utils`)                                                                              |
 | Build     | `tsup` → CJS + ESM + `.d.ts`; `theme.css` copied to `dist/theme.css`                                                                        |
 | Registry  | GitHub Packages (`npm.pkg.github.com/taququr`)                                                                                              |
 | Peer deps | `react` / `react-dom` ^19                                                                                                                   |
@@ -21,7 +21,7 @@ One shared library: styled React primitives + config-driven landing sections, bu
 ### Import surface
 
 ```ts
-import { Button, buttonVariants, Hero, SectionContent, cn } from "@taququr/ui";
+import { Button, buttonVariants, Hero, SectionContent, SectionConfigEntry, cn } from "@taququr/ui";
 import "@taququr/ui/theme.css"; // Tailwind 4 tokens + CSS variables
 ```
 
@@ -31,6 +31,7 @@ import "@taququr/ui/theme.css"; // Tailwind 4 tokens + CSS variables
 packages/ui/src/
 ├── index.ts            # barrel exports
 ├── theme.css           # Tailwind 4 @theme tokens (colors, radii, fonts)
+├── lib/layout.ts       # SECTION_CONTAINER — shared section container recipe
 ├── lib/utils.ts        # cn() — clsx + tailwind-merge
 ├── components/         # Primitives (see §3)
 └── sections/           # Landing-page sections + shared types (see §4)
@@ -40,6 +41,7 @@ packages/ui/src/
 
 - Components use `cva` variants + `cn()` for styling; interactive primitives wrap Radix (via the `radix-ui` package) and are `"use client"` where needed.
 - Sections accept the full `SectionContent` union and narrow on `content.type` internally, so they can all live in one `Record<SectionType, SectionComponent>` registry.
+- Section components expose two styling seams: `className` styles the **section root**, `maxWidth` caps the **content container**. Page config entries are `SectionConfigEntry` (`{ content; maxWidth? }`); `maxWidth` merges over the shared `SECTION_CONTAINER` recipe via twMerge, so a later `max-w-*` wins.
 - `Header` and `Footer` are **chrome**: rendered from the page layout, not from `config.sections`, and excluded from the `SectionType` union.
 
 ---
@@ -88,6 +90,7 @@ Config-driven page sections. Body sections render from `config.sections` via the
 | `content.slogan.ctas[]` | `HeroCta`        | `[]`                | `{ label; href; variant?: "primary" \| "secondary" }`                                  |
 | `content.visual`        | `HeroVisual`     | —                   | Mockup or image; used by `split`, ignored by `centered`                                |
 | `className`             | `string`         | —                   | Applied to the `<section>` wrapper                                                     |
+| `maxWidth`              | `string`         | —                   | Content-width override (e.g. `"max-w-5xl"`); applied to the content container, merged over the shared `SECTION_CONTAINER` default |
 
 **Background variants** (`content.background.type`):
 
@@ -102,7 +105,7 @@ Config-driven page sections. Body sections render from `config.sections` via the
 
 **Behavior notes**
 
-- Markup: `<section id="hero" data-slot="section-hero" data-layout={layout}>` — full-bleed, `py-24 md:py-32 lg:py-40`.
+- Markup: `<section id="hero" data-slot="section-hero" data-layout={layout}>` — full-bleed background, `py-24 md:py-32 lg:py-40`; the content layer is capped by the shared `SECTION_CONTAINER` recipe (`max-w-7xl`, centered) — the background stays full-bleed.
 - Staggered framer-motion entrance; `prefers-reduced-motion` respected (tracked live — animation skipped entirely).
 - Social proof (`content.slogan.socialProof`) is one of: logos · rating (`score`, `max?`, `caption?`) · text.
 
@@ -115,6 +118,7 @@ Config-driven page sections. Body sections render from `config.sections` via the
 | `content`         | `CtaContent`                                   | — _(req.)_ | Narrows on `content.type === "cta"`, then on `content.variant`; warns otherwise |
 | `content.variant` | `"mainstream" \| "email-capture" \| "contact"` | — _(req.)_ | Selects the layout below                                                        |
 | `className`       | `string`                                       | —          | Applied to the `<section>` wrapper                                              |
+| `maxWidth`        | `string`                                       | —          | Content-width override (e.g. `"max-w-5xl"`); applied to the content container, merged over the shared `SECTION_CONTAINER` default |
 
 **Variant configs** (`content.*` fields by `variant`):
 
@@ -126,7 +130,7 @@ Config-driven page sections. Body sections render from `config.sections` via the
 
 **Behavior notes**
 
-- Markup: `<section id="cta" data-slot="section-cta" data-variant={variant}>` — bordered top, `bg-muted/50`, `py-12 md:py-16`, content column `max-w-3xl` centered.
+- Markup: `<section id="cta" data-slot="section-cta" data-variant={variant}>` — bordered top, `bg-muted/50`, `py-12 md:py-16`; content container capped by the shared `SECTION_CONTAINER` recipe (`max-w-7xl`), inner content column `max-w-3xl` centered.
 - `mainstream`: primary CTA is an `asChild` link; stacks on mobile, row from `sm`.
 - `email-capture`: **UI-only** client-side validation (no network call); idle → submitting → success/error via `aria-live`. The simulated submit handler is the seam for the real endpoint.
 - `contact`: each method renders as an `asChild` button (`mailto:` / `tel:` / https) with its optional lucide icon.
@@ -143,6 +147,7 @@ Config-driven page sections. Body sections render from `config.sections` via the
 | `content.subheading` | `string`              | —          | Muted supporting line under the heading                  |
 | `content.cards`      | `PricingCardConfig[]` | — _(req.)_ | See card config below                                    |
 | `className`          | `string`              | —          | Applied to the `<section>` wrapper                       |
+| `maxWidth`           | `string`              | —          | Content-width override (e.g. `"max-w-5xl"`); applied to the content container, merged over the shared `SECTION_CONTAINER` default |
 
 **Card config** (`content.cards[]`, `PricingCardConfig`):
 
@@ -159,7 +164,7 @@ Config-driven page sections. Body sections render from `config.sections` via the
 
 **Behavior notes**
 
-- Markup: `<section id="pricing" data-slot="section-pricing">` — full-width container, `py-16 md:py-24`.
+- Markup: `<section id="pricing" data-slot="section-pricing">` — content container capped by the shared `SECTION_CONTAINER` recipe (`max-w-7xl`, centered), `py-16 md:py-24`.
 - Header: centered `h2` + optional muted subheading (`Paragraph`, max-w-xl centered).
 - Grid: `grid gap-6 sm:grid-cols-2 lg:grid-cols-3` — stacks on mobile, 2-col from `sm`, 3-col from `lg`.
 - Recommended card: `border-primary/40 shadow-lg ring-2 ring-primary/50` + `Badge variant="sky"` "Recommended" pill.
@@ -177,10 +182,11 @@ Config-driven page sections. Body sections render from `config.sections` via the
 | `content.subheading` | `string`     | —          | Muted supporting line under the heading              |
 | `content.items`      | `FaqItem[]`  | — _(req.)_ | `{ question; answer }` pairs                         |
 | `className`          | `string`     | —          | Applied to the `<section>` wrapper                   |
+| `maxWidth`           | `string`     | —          | Content-width override (e.g. `"max-w-5xl"`); applied to the content container, merged over the shared `SECTION_CONTAINER` default |
 
 **Behavior notes**
 
-- Markup: `<section id="faq" data-slot="section-faq">` — full-width container, `py-16 md:py-24`.
+- Markup: `<section id="faq" data-slot="section-faq">` — content container capped by the shared `SECTION_CONTAINER` recipe (`max-w-7xl`, centered), `py-16 md:py-24`.
 - Header: centered `h2` + optional subheading (same pattern as PricingSection).
 - Accordion: shared `Accordion` component (shadcn/ui, `components/accordion.tsx`) with `type="single" collapsible`, `max-w-3xl` centered column.
 - Item styling: rounded border card (`bg-card border-border`) via per-section `className` override; trigger gets `px-5 py-4`, `hover:no-underline`; chevron rotation comes from the component's `[&[data-state=open]>svg]:rotate-180`.
@@ -208,6 +214,7 @@ Config-driven page sections. Body sections render from `config.sections` via the
 
 - Chrome — rendered from the layout, not `config.sections`; excluded from `SectionType` / registries, mirroring `Header`.
 - Markup: `<footer data-slot="footer" data-variant={variant}>` landmark; inner wrappers carry `data-slot` hooks for styling without structural changes.
+- Shell container uses the shared `SECTION_CONTAINER` recipe (capped `max-w-7xl`, centered) so footer chrome aligns with the body sections.
 - `minimal`: brand block left, `actions` (as `Button`s) and/or `socials` right; row from `md` up.
 - `sitemap`: optional header + titled link-column grid (`grid-cols-2 sm:grid-cols-3 lg:grid-cols-4`) + copyright bar.
 - Socials: 17-key icon map from `lucide-brands@^1.2.0`; icons `aria-hidden`, anchors carry `aria-label` + focus-visible ring.
@@ -316,7 +323,7 @@ Also exports `headingVariants` and `paragraphVariants`.
 | `Accordion`        | Root — pass Radix `type`/`collapsible` etc.                                                              |
 | `AccordionItem`    | Item; default class is a flat separator (`border-b last:border-b-0`) — override via `className` for card looks |
 | `AccordionTrigger` | Wraps `Radix.Header` (renders the semantic heading) + trigger with a `ChevronDown` that rotates 180° when open; focus-visible ring included |
-| `AccordionContent` | Animated panel using `animate-accordion-down` / `animate-accordion-up` (tw-animate-css keyframes); inner `pt-0 pb-4` wrapper |
+| `AccordionContent` | Animated panel using `animate-accordion-down` / `animate-accordion-up` (tw-animate-css keyframes); inner `pt-0 pb-4` wrapper; caller `className` merged onto the panel |
 
 Gotchas: the trigger's shadcn default includes `hover:underline` — sections wanting a card/trigger-button look should add `hover:no-underline`. Requires `tw-animate-css` (already in the app) for the height keyframes.
 
@@ -360,10 +367,20 @@ Gotchas: the trigger's shadcn default includes `hover:underline` — sections wa
 
 ---
 
-## 4. Lib — `lib/utils.ts`
+## 4. Lib — `lib/`
+
+### `lib/utils.ts`
 
 **What it is:** shared class-merge helper used by every component.
 
 | Export | Notes                                                              |
 | ------ | ------------------------------------------------------------------ |
 | `cn`   | `twMerge(clsx(...))` — class merge helper used by every component. |
+
+### `lib/layout.ts`
+
+**What it is:** shared layout recipe for body-section content containers — the single source of truth for section width/padding.
+
+| Export              | Notes                                                              |
+| ------------------- | ------------------------------------------------------------------ |
+| `SECTION_CONTAINER` | `"mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8"` — caps wide viewports at 1280px while `w-full` keeps narrow ones fluid. Used by the Hero content layer, Pricing, FAQ, and CTA containers plus the Footer shell; per-section `maxWidth` overrides merge over it via `cn`/twMerge. |

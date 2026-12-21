@@ -332,12 +332,37 @@ export interface FooterConfig {
 }
 
 /**
+ * One entry in the page's `sections` config: the section content plus
+ * optional layout-level overrides.
+ */
+export interface SectionConfigEntry {
+  /** The section content (discriminated on `type`). */
+  content: SectionContent;
+  /** Optional content-width override — a Tailwind max-width class, e.g.
+   * `"max-w-5xl"`. Merged over the shared container default (twMerge), so
+   * it wins; omit for the default `max-w-7xl`. Applied to the section's
+   * content container, not the section root. */
+  maxWidth?: string;
+}
+
+/**
  * Every section component accepts the full `SectionContent` union and narrows
  * on `content.type` internally. This keeps the registry a plain
  * `Record<SectionType, SectionComponent>` while still giving each component
  * access to its exact props.
+ *
+ * Sections expose two styling seams: `className` styles the section root
+ * element; `maxWidth` caps the section's content container (the channel
+ * behind `SectionConfigEntry.maxWidth`).
  */
-export type SectionComponent = ComponentType<{ content: SectionContent }>;
+export type SectionComponent = ComponentType<{
+  content: SectionContent;
+  /** General styling seam — applied to the section root element. */
+  className?: string;
+  /** Content-width override — applied to the section's content container
+   * (see `SectionConfigEntry.maxWidth`). */
+  maxWidth?: string;
+}>;
 
 /** Maps every known section type to its component. */
 export type SectionRegistry = Record<SectionType, SectionComponent>;

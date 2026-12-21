@@ -129,7 +129,7 @@ export function FaqSection({
               >
                 <AccordionTrigger
                   data-slot="faq-trigger"
-                  className="px-5 py-4 text-base hover:no-underline sm:text-lg"
+                  className="px-5 py-4 text-base hover:no-underline md:text-lg"
                 >
                   <span>{item.question}</span>
                 </AccordionTrigger>

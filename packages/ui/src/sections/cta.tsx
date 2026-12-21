@@ -79,7 +79,7 @@ function CtaVariant({ content }: { content: CtaContent }) {
  *
  * Both buttons render through `@taququr/ui` `Button` with `asChild`; the
  * primary uses its configured variant (default `default`), the secondary
- * falls back to `outline`. Stacks vertically on mobile, row from `sm` up.
+ * falls back to `outline`. Stacks vertically on mobile, row from `md` up.
  */
 function MainstreamCta({ content }: { content: MainstreamCtaContent }) {
   return (
@@ -94,7 +94,7 @@ function MainstreamCta({ content }: { content: MainstreamCtaContent }) {
         </Paragraph>
       )}
 
-      <div data-slot="cta-buttons" className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div data-slot="cta-buttons" className="flex flex-col gap-3 md:flex-row md:items-center">
         <Button asChild variant={content.button.variant ?? "default"} size="lg">
           <a href={content.button.href}>{content.button.label}</a>
         </Button>
@@ -171,7 +171,7 @@ function EmailCaptureCta({ content }: { content: EmailCaptureCtaContent }) {
         data-slot="cta-email-form"
         onSubmit={handleSubmit}
         noValidate
-        className="flex w-full max-w-md flex-col gap-3 sm:flex-row sm:items-start"
+        className="flex w-full max-w-md flex-col gap-3 md:flex-row md:items-start"
       >
         <div className="flex-1 text-left">
           <Input
@@ -253,7 +253,7 @@ function ContactCta({ content }: { content: ContactCtaContent }) {
       )}
 
       {content.methods.length > 0 && (
-        <div data-slot="cta-contact-methods" className="flex flex-col items-center gap-3 sm:flex-row sm:items-stretch">
+        <div data-slot="cta-contact-methods" className="flex flex-col items-center gap-3 md:flex-row md:items-stretch">
           {content.methods.map((method) => {
             const Icon = method.icon ? CONTACT_ICONS[method.icon] : undefined;
             return (

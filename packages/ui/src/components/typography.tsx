@@ -33,10 +33,10 @@ const sharedVariants = {
 const headingVariants = cva("text-balance font-heading tracking-tight transition-colors duration-100", {
   variants: {
     level: {
-      h1: "text-3xl sm:text-4xl lg:text-5xl leading-tight sm:leading-none scroll-m-20",
-      h2: "text-2xl sm:text-3xl lg:text-4xl leading-snug scroll-m-16",
-      h3: "text-xl sm:text-2xl lg:text-3xl leading-snug scroll-m-12",
-      h4: "text-lg sm:text-xl lg:text-2xl leading-normal scroll-m-10",
+      h1: "text-3xl md:text-5xl leading-tight md:leading-none scroll-m-20",
+      h2: "text-2xl md:text-4xl leading-snug scroll-m-16",
+      h3: "text-xl md:text-3xl leading-snug scroll-m-12",
+      h4: "text-lg md:text-2xl leading-normal scroll-m-10",
     },
     ...sharedVariants,
   },

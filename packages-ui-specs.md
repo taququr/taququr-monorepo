@@ -105,7 +105,7 @@ Config-driven page sections. Body sections render from `config.sections` via the
 
 **Behavior notes**
 
-- Markup: `<section id="hero" data-slot="section-hero" data-layout={layout}>` — full-bleed background, `py-24 md:py-32 lg:py-40`; the content layer is capped by the shared `SECTION_CONTAINER` recipe (`max-w-7xl`, centered) — the background stays full-bleed.
+- Markup: `<section id="hero" data-slot="section-hero" data-layout={layout}>` — full-bleed background, `py-24 md:py-40` (two-state scheme, audit 8.5 round 3); the content layer is capped by the shared `SECTION_CONTAINER` recipe (`max-w-7xl`, centered) — the background stays full-bleed.
 <<<<<<< HEAD
 - Layouts: `centered` / `left` stack the content vertically; `split` is a flex layout — `flex flex-col items-center gap-10 md:flex-row md:items-center md:gap-16` with `md:flex-1` on the slogan and visual (equal halves from `md` up; a wide-content child can claim more than its half).
 =======
@@ -278,6 +278,8 @@ Also exports `badgeVariants`.
 | `Heading`   | `level: "h1"–"h4"` (default `h1`) · `preset` (another level's classes without changing the tag) · `font: sans\|mono` · `weight: light–bold` · `color: foreground\|muted\|primary\|secondary\|accent\|destructive\|success\|warning\|info\|sky` · `asChild` |
 | `Paragraph` | `size: xs\|sm\|base\|lg\|xl` (default `base`) + the same `font` / `weight` / `color` as `Heading`                                                                                                                                                          |
 
+**Level scale:** two-state responsive scheme — base (mobile) + one `md:` step, no intermediate tiers (audit 8.5 round 3, Finding 1): h1 `text-3xl md:text-5xl leading-tight md:leading-none scroll-m-20` · h2 `text-2xl md:text-4xl leading-snug scroll-m-16` · h3 `text-xl md:text-3xl leading-snug scroll-m-12` · h4 `text-lg md:text-2xl leading-normal scroll-m-10`. The portfolio app inherits this scale by design.
+
 Also exports `headingVariants` and `paragraphVariants`.
 
 ### Input — `input.tsx`
@@ -387,4 +389,4 @@ Gotchas: the trigger's shadcn default includes `hover:underline` — sections wa
 
 | Export              | Notes                                                              |
 | ------------------- | ------------------------------------------------------------------ |
-| `SECTION_CONTAINER` | `"mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8"` — caps wide viewports at 1280px while `w-full` keeps narrow ones fluid. Used by the Hero content layer, Pricing, FAQ, and CTA containers plus the Footer shell; per-section `maxWidth` overrides merge over it via `cn`/twMerge. |
+| `SECTION_CONTAINER` | `"mx-auto w-full max-w-7xl px-4 md:px-8"` — caps wide viewports at 1280px while `w-full` keeps narrow ones fluid. Two-state scheme: base (mobile) + one `md:` step, no intermediate tiers (audit 8.5 round 3, Finding 1; enforced by a scoped ESLint rule in `packages/ui`). Used by the Hero content layer, Pricing, FAQ, and CTA containers plus the Footer shell; per-section `maxWidth` overrides merge over it via `cn`/twMerge. |

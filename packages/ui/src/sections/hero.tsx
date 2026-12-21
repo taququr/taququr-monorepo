@@ -235,7 +235,7 @@ function HeroSlogan({
       )}
 
       <motion.div {...itemMotion}>
-        <Heading level="h1" data-slot="hero-headline" className="max-w-3xl text-4xl sm:text-5xl lg:text-6xl">
+        <Heading level="h1" data-slot="hero-headline" className="max-w-3xl text-4xl md:text-6xl">
           {slogan.headline}
         </Heading>
       </motion.div>
@@ -250,7 +250,7 @@ function HeroSlogan({
 
       {slogan.ctas && slogan.ctas.length > 0 && (
         <motion.div {...itemMotion}>
-          <div data-slot="hero-ctas" className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div data-slot="hero-ctas" className="flex flex-col gap-3 md:flex-row md:items-center">
             {slogan.ctas.map((cta) => (
               <Button key={cta.href} asChild variant={cta.variant === "secondary" ? "outline" : "default"} size="lg">
                 <a href={cta.href}>{cta.label}</a>
@@ -338,7 +338,7 @@ function HeroSocialProof({ proof, layout }: { proof: HeroSocialProof; layout: He
       size="base"
       data-slot="hero-social-proof"
       data-variant="text"
-      className={cn("sm:text-sm", layout === "left" ? "text-left" : "text-center")}
+      className={cn("md:text-sm", layout === "left" ? "text-left" : "text-center")}
     >
       {proof.text}
     </Paragraph>
@@ -407,7 +407,7 @@ export function Hero({ content, className, maxWidth }: { content: SectionContent
       id="hero"
       data-slot="section-hero"
       data-layout={layout}
-      className={cn("relative flex w-full overflow-hidden", "py-24 md:py-32 lg:py-40", className)}
+      className={cn("relative flex w-full overflow-hidden", "py-24 md:py-40", className)}
     >
       {/* Axis 1: background */}
       <HeroBackground background={hero.background} reducedMotion={reducedMotion} />

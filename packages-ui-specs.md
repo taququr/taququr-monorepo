@@ -106,7 +106,10 @@ Config-driven page sections. Body sections render from `config.sections` via the
 **Behavior notes**
 
 - Markup: `<section id="hero" data-slot="section-hero" data-layout={layout}>` — full-bleed background, `py-24 md:py-32 lg:py-40`; the content layer is capped by the shared `SECTION_CONTAINER` recipe (`max-w-7xl`, centered) — the background stays full-bleed.
+<<<<<<< HEAD
 - Layouts: `centered` / `left` stack the content vertically; `split` is a flex layout — `flex flex-col items-center gap-10 md:flex-row md:items-center md:gap-16` with `md:flex-1` on the slogan and visual (equal halves from `md` up; a wide-content child can claim more than its half).
+=======
+>>>>>>> 48fed460e00dfc20d4b21e433bbbdb5b0c4201f6
 - Staggered framer-motion entrance; `prefers-reduced-motion` respected (tracked live — animation skipped entirely).
 - Social proof (`content.slogan.socialProof`) is one of: logos · rating (`score`, `max?`, `caption?`) · text.
 

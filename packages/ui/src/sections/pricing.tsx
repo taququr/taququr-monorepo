@@ -137,7 +137,7 @@ function PricingCard({ card, className }: { card: PricingCardConfig; className?:
 
 /**
  * Config-driven pricing section: centered heading + optional subheading +
- * a responsive plan-card grid (`1 → 2 → 3` columns) with a staggered
+ * a responsive plan-card layout (`1 → 2 → 3` columns) with a staggered
  * fade/slide-up entrance that respects `prefers-reduced-motion`.
  *
  * Accepts the full `SectionContent` union (so it can live in the registry)
@@ -171,7 +171,7 @@ export function PricingSection({ content, className, maxWidth }: { content: Sect
 
         <motion.div
           data-slot="pricing-grid"
-          className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+          className="mt-12 flex flex-wrap gap-6"
           {...(reducedMotion
             ? { initial: false, animate: false }
             : {
@@ -181,7 +181,11 @@ export function PricingSection({ content, className, maxWidth }: { content: Sect
               })}
         >
           {content.cards.map((card) => (
-            <motion.div key={card.name} {...(reducedMotion ? {} : { variants: cardItemVariants })}>
+            <motion.div
+              key={card.name}
+              className="grow basis-full sm:basis-1/2 lg:basis-1/3"
+              {...(reducedMotion ? {} : { variants: cardItemVariants })}
+            >
               <PricingCard card={card} />
             </motion.div>
           ))}

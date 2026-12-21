@@ -106,6 +106,7 @@ Config-driven page sections. Body sections render from `config.sections` via the
 **Behavior notes**
 
 - Markup: `<section id="hero" data-slot="section-hero" data-layout={layout}>` — full-bleed background, `py-24 md:py-32 lg:py-40`; the content layer is capped by the shared `SECTION_CONTAINER` recipe (`max-w-7xl`, centered) — the background stays full-bleed.
+- Layouts: `centered` / `left` stack the content vertically; `split` is a flex layout — `flex flex-col items-center gap-10 md:flex-row md:items-center md:gap-16` with `md:flex-1` on the slogan and visual (equal halves from `md` up; a wide-content child can claim more than its half).
 - Staggered framer-motion entrance; `prefers-reduced-motion` respected (tracked live — animation skipped entirely).
 - Social proof (`content.slogan.socialProof`) is one of: logos · rating (`score`, `max?`, `caption?`) · text.
 
@@ -138,7 +139,7 @@ Config-driven page sections. Body sections render from `config.sections` via the
 
 ### PricingSection — `pricing.tsx`
 
-**Status:** implemented · **What it is:** config-driven pricing section — centered heading plus a responsive grid of plan cards.
+**Status:** implemented · **What it is:** config-driven pricing section — centered heading plus a responsive flex layout of plan cards (`1 → 2 → 3` columns).
 
 | Prop                 | Type                  | Default    | Notes                                                    |
 | -------------------- | --------------------- | ---------- | -------------------------------------------------------- |
@@ -166,7 +167,7 @@ Config-driven page sections. Body sections render from `config.sections` via the
 
 - Markup: `<section id="pricing" data-slot="section-pricing">` — content container capped by the shared `SECTION_CONTAINER` recipe (`max-w-7xl`, centered), `py-16 md:py-24`.
 - Header: centered `h2` + optional muted subheading (`Paragraph`, max-w-xl centered).
-- Grid: `grid gap-6 sm:grid-cols-2 lg:grid-cols-3` — stacks on mobile, 2-col from `sm`, 3-col from `lg`.
+- Cards: `flex flex-wrap gap-6` container; each card wrapper carries `grow basis-full sm:basis-1/2 lg:basis-1/3` — the same 1 → 2 → 3 steps as the old grid, but cards grow into leftover space (no dead tracks); equal row heights via cross-axis stretch + the card's `h-full`.
 - Recommended card: `border-primary/40 shadow-lg ring-2 ring-primary/50` + `Badge variant="sky"` "Recommended" pill.
 - Motion: staggered fade/slide-up entrance (`staggerChildren: 0.08`); `prefers-reduced-motion` respected.
 - Present in the section registry (`sectionRegistry.pricing`) and in `config/site.ts`.
@@ -216,7 +217,7 @@ Config-driven page sections. Body sections render from `config.sections` via the
 - Markup: `<footer data-slot="footer" data-variant={variant}>` landmark; inner wrappers carry `data-slot` hooks for styling without structural changes.
 - Shell container uses the shared `SECTION_CONTAINER` recipe (capped `max-w-7xl`, centered) so footer chrome aligns with the body sections.
 - `minimal`: brand block left, `actions` (as `Button`s) and/or `socials` right; row from `md` up.
-- `sitemap`: optional header + titled link-column grid (`grid-cols-2 sm:grid-cols-3 lg:grid-cols-4`) + copyright bar.
+- `sitemap`: optional header + titled link-column wall + copyright bar. The wall is `flex flex-col gap-y-8 md:flex-row md:flex-wrap md:gap-x-6` with `md:flex-1` columns — one column below `md`, four equal columns from `md` up; extra groups wrap onto new rows.
 - Socials: 17-key icon map from `lucide-brands@^1.2.0`; icons `aria-hidden`, anchors carry `aria-label` + focus-visible ring.
 - Gotcha: `lucide-brands` exports no `XIcon` — the `"twitter"` config key maps to the `Twitter` component; `"chrome"` is an alias of `Chromium`.
 - Auto-year is hydration-safe (mounted-state effect); focus-visible rings on all raw anchors match `Button`; brand-block images use `alt=""`.

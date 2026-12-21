@@ -220,7 +220,10 @@ function HeroSlogan({
     <motion.div
       data-slot="hero-slogan"
       data-layout={layout}
-      className="flex flex-col items-center gap-5 text-center data-[layout=left]:items-start data-[layout=left]:text-left"
+      className={cn(
+        "flex flex-col items-center gap-5 text-center data-[layout=left]:items-start data-[layout=left]:text-left",
+        layout === "split" && "md:flex-1",
+      )}
       {...containerMotion}
     >
       {slogan.badge && (
@@ -346,13 +349,13 @@ function HeroSocialProof({ proof, layout }: { proof: HeroSocialProof; layout: He
  * The visual block for `split` (or standalone in `left`).
  *
  */
-function HeroVisual({ visual, reducedMotion }: { visual: HeroVisual; reducedMotion: boolean }) {
+function HeroVisual({ visual, reducedMotion, className }: { visual: HeroVisual; reducedMotion: boolean; className?: string }) {
   const itemMotion = useItemMotion(reducedMotion);
 
   switch (visual.kind) {
     case "image":
       return (
-        <motion.div data-slot="hero-visual" {...itemMotion}>
+        <motion.div data-slot="hero-visual" className={className} {...itemMotion}>
           <div className="w-full overflow-hidden rounded-2xl border border-border shadow-md">
             <img
               src={visual.src}
@@ -367,7 +370,7 @@ function HeroVisual({ visual, reducedMotion }: { visual: HeroVisual; reducedMoti
     case "mockup":
       // Non-functional mockup frame (part G) — placeholder for now.
       return (
-        <motion.div data-slot="hero-visual" data-variant="mockup" {...itemMotion}>
+        <motion.div data-slot="hero-visual" data-variant="mockup" className={className} {...itemMotion}>
           <div className="flex aspect-video w-full items-center justify-center rounded-2xl border border-dashed border-border bg-muted/40 text-sm text-muted-foreground">
             Mockup (part G)
           </div>
@@ -379,7 +382,7 @@ function HeroVisual({ visual, reducedMotion }: { visual: HeroVisual; reducedMoti
 const LAYOUT_CLASS: Record<HeroLayout, string> = {
   centered: "mx-auto w-fit max-w-3xl items-center text-center",
   left: "items-start text-left",
-  split: "grid w-full items-center gap-10 md:grid-cols-2 md:gap-16",
+  split: "flex w-full flex-col items-center gap-10 md:flex-row md:items-center md:gap-16",
 };
 
 /* ------------------------------------------------------------------ */
@@ -414,7 +417,7 @@ export function Hero({ content, className, maxWidth }: { content: SectionContent
         <div className={cn("flex flex-col gap-5", LAYOUT_CLASS[layout])}>
           {hero.slogan && <HeroSlogan slogan={hero.slogan} layout={layout} reducedMotion={reducedMotion} />}
 
-          {layout === "split" && hero.visual && <HeroVisual visual={hero.visual} reducedMotion={reducedMotion} />}
+          {layout === "split" && hero.visual && <HeroVisual visual={hero.visual} reducedMotion={reducedMotion} className="md:flex-1" />}
 
           {layout === "left" && hero.visual && <HeroVisual visual={hero.visual} reducedMotion={reducedMotion} />}
         </div>

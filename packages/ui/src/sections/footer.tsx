@@ -116,7 +116,7 @@ function CopyrightLine({
  */
 function LinkColumn({ group }: { group: FooterLinkGroup }) {
   return (
-    <div data-slot="footer-link-group" className="flex flex-col gap-3">
+    <div data-slot="footer-link-group" className="flex flex-col gap-3 md:flex-1">
       {group.title && (
         <Paragraph
           size="xs"
@@ -284,9 +284,10 @@ function MinimalFooter({
 /**
  * Sitemap footer ("nav wall"): optional socials row on top (no brand block
  * — the brand appears only in the copyright bar), then a centered,
- * responsive grid of titled link columns: one column below `md`, four
- * columns from `md` up. The full-width copyright bar with its divider is
- * rendered by the `Footer` shell underneath this variant's content only.
+ * responsive flex row of titled link columns: one column below `md`, four
+ * columns from `md` up (extra groups wrap onto new rows). The full-width
+ * copyright bar with its divider is rendered by the `Footer` shell
+ * underneath this variant's content only.
  */
 function SitemapFooter({
   socials,
@@ -307,7 +308,7 @@ function SitemapFooter({
         <div className="mx-auto max-w-7xl">
           <div
             data-slot="footer-link-grid"
-            className="grid grid-cols-1 gap-y-8 md:grid-cols-4 md:gap-x-6"
+            className="flex flex-col gap-y-8 md:flex-row md:flex-wrap md:gap-x-6"
           >
             {linkGroups!.map((group, index) => (
               <LinkColumn key={group.title ?? `group-${index}`} group={group} />

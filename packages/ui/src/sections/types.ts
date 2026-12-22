@@ -66,12 +66,29 @@ export type HeroSocialProof =
   | { kind: "rating"; score: number; max?: number; caption?: string }
   | { kind: "text"; text: string };
 
+/** A slogan text color: a single theme-agnostic value, or per-scheme values.
+ * Either scheme side may be omitted — an omitted side (or an omitted field
+ * entirely) falls back to the theme token that would otherwise apply (no
+ * inline style is set for it). Unlike {@link HeroPaletteColor} (mesh
+ * palette — both sides required), slogan colors may opt a scheme out. */
+export type HeroSloganColor = string | { light?: string; dark?: string };
+
 export interface HeroSlogan {
   badge?: string;
   headline: string;
   subheadline?: string;
   ctas?: HeroCta[];
   socialProof?: HeroSocialProof;
+  /** Optional per-scheme text colors for the slogan cluster (audit
+   * 2026-12-22 · round 2, Finding 1). Unset fields keep their theme-token
+   * colors; see {@link HeroSloganColor}. */
+  colors?: {
+    headline?: HeroSloganColor;
+    subheadline?: HeroSloganColor;
+    badgeText?: HeroSloganColor;
+    badgeBackground?: HeroSloganColor;
+    badgeBorder?: HeroSloganColor;
+  };
 }
 
 export type HeroVisual =

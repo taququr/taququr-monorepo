@@ -86,7 +86,7 @@ Config-driven page sections. Body sections render from `config.sections` via the
 | `content`               | `HeroContent`    | — _(req.)_          | Narrows on `content.type === "hero"`; warns in console otherwise                       |
 | `content.layout`        | `HeroLayout`     | `"centered"`        | `"centered"` \| `"left"` \| `"split"` (`split` shows `slogan` + `visual` side by side) |
 | `content.background`    | `HeroBackground` | `{ type: "solid" }` | See background variants below                                                          |
-| `content.slogan`        | `HeroSlogan`     | —                   | `{ badge?; headline; subheadline?; ctas?; socialProof? }` — rendered by every layout   |
+| `content.slogan`        | `HeroSlogan`     | —                   | `{ badge?; headline; subheadline?; ctas?; socialProof?; colors? }` — rendered by every layout; `colors` = per-scheme slogan text colors (see behavior note below) |
 | `content.slogan.ctas[]` | `HeroCta`        | `[]`                | `{ label; href; variant?: "primary" \| "secondary" }`                                  |
 | `content.visual`        | `HeroVisual`     | —                   | Mockup or image; used by `split`, ignored by `centered`                                |
 | `className`             | `string`         | —                   | Applied to the `<section>` wrapper                                                     |
@@ -106,11 +106,9 @@ Config-driven page sections. Body sections render from `config.sections` via the
 **Behavior notes**
 
 - Markup: `<section id="hero" data-slot="section-hero" data-layout={layout}>` — full-bleed background, `py-24 md:py-40` (two-state scheme, audit 8.5 round 3); the content layer is capped by the shared `SECTION_CONTAINER` recipe (`max-w-7xl`, centered) — the background stays full-bleed.
-<<<<<<< HEAD
 - Layouts: `centered` / `left` stack the content vertically; `split` is a flex layout — `flex flex-col items-center gap-10 md:flex-row md:items-center md:gap-16` with `md:flex-1` on the slogan and visual (equal halves from `md` up; a wide-content child can claim more than its half).
-=======
->>>>>>> 48fed460e00dfc20d4b21e433bbbdb5b0c4201f6
 - Staggered framer-motion entrance; `prefers-reduced-motion` respected (tracked live — animation skipped entirely).
+- Slogan `colors` (audit 2026-12-22 · round 2, Finding 1): optional per-scheme text colors for badge/headline/subheadline — `{ headline?; subheadline?; badgeText?; badgeBackground?; badgeBorder? }`, each a `HeroSloganColor` (`string | { light?: string; dark?: string }`). Resolved against the active scheme via the shared mounted-gated `useScheme` (same hook the mesh palette uses) and applied as inline styles; an omitted side or field sets no inline style, so the theme-token class applies — configs without `colors` render exactly as before.
 - Social proof (`content.slogan.socialProof`) is one of: logos · rating (`score`, `max?`, `caption?`) · text.
 
 ### Cta — `cta.tsx`

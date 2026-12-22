@@ -11,16 +11,26 @@ import { SECTION_CONTAINER } from "../lib/layout";
 import { cn } from "../lib/utils";
 import { HeroOverlay } from "./hero-overlay";
 import { HeroPattern } from "./hero-patterns";
-import { HeroProcedural } from "./hero-procedural";
+import { HeroProcedural, useScheme } from "./hero-procedural";
 import type {
   HeroBackground,
   HeroContent,
   HeroLayout,
   HeroSlogan,
+  HeroSloganColor,
   HeroSocialProof,
   HeroVisual,
   SectionContent,
 } from "./types";
+
+/** Resolve one slogan color for the active scheme. Returns `undefined` when
+ * the value — or that scheme's side — is omitted, so the caller leaves the
+ * element unstyled and the theme-token class applies. */
+function resolveSloganColor(value: HeroSloganColor | undefined, scheme: "light" | "dark"): string | undefined {
+  if (value == null) return undefined;
+  if (typeof value === "string") return value;
+  return value[scheme];
+}
 
 /* ------------------------------------------------------------------ */
 /* Hooks                                                                */
@@ -216,6 +226,16 @@ function HeroSlogan({
   const containerMotion = useContainerMotion(reducedMotion);
   const itemMotion = useItemMotion(reducedMotion);
 
+  const scheme = useScheme();
+  const colors = slogan.colors;
+  const headlineStyle = { color: resolveSloganColor(colors?.headline, scheme) };
+  const subheadlineStyle = { color: resolveSloganColor(colors?.subheadline, scheme) };
+  const badgeStyle = {
+    color: resolveSloganColor(colors?.badgeText, scheme),
+    backgroundColor: resolveSloganColor(colors?.badgeBackground, scheme),
+    borderColor: resolveSloganColor(colors?.badgeBorder, scheme),
+  };
+
   return (
     <motion.div
       data-slot="hero-slogan"
@@ -228,21 +248,21 @@ function HeroSlogan({
     >
       {slogan.badge && (
         <motion.div {...itemMotion}>
-          <Badge variant="sky" data-slot="hero-badge">
+          <Badge variant="sky" data-slot="hero-badge" style={badgeStyle}>
             {slogan.badge}
           </Badge>
         </motion.div>
       )}
 
       <motion.div {...itemMotion}>
-        <Heading level="h1" data-slot="hero-headline" className="max-w-3xl text-4xl md:text-6xl">
+        <Heading level="h1" data-slot="hero-headline" className="max-w-3xl text-4xl md:text-6xl" style={headlineStyle}>
           {slogan.headline}
         </Heading>
       </motion.div>
 
       {slogan.subheadline && (
         <motion.div {...itemMotion}>
-          <Paragraph data-slot="hero-subheadline" size="lg" className="max-w-2xl text-balance">
+          <Paragraph data-slot="hero-subheadline" size="lg" className="max-w-2xl text-balance" style={subheadlineStyle}>
             {slogan.subheadline}
           </Paragraph>
         </motion.div>

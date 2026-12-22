@@ -45,6 +45,12 @@ export const sections: SectionConfigEntry[] = [
         badge: "New",
         headline: "Your headline here",
         subheadline: "Placeholder subheadline — replace me.",
+        colors: {
+          headline: { light: "oklch(0.145 0 0)" },
+          subheadline: { light: "oklch(0.145 0 0)" },
+          badgeText: { light: "#ffffff" },
+          badgeBackground: { light: "#0369a1" },
+        },
         ctas: [
           { label: "Get started", href: "#cta", variant: "primary" },
           { label: "Learn more", href: "#", variant: "secondary" },

@@ -1,7 +1,11 @@
 import * as React from "react";
 import { useTheme } from "next-themes";
 import { cn } from "../lib/utils";
-import type { HeroPaletteColor, HeroProceduralEffect, HeroProceduralPalette } from "./types";
+import type {
+  HeroPaletteColor,
+  HeroProceduralEffect,
+  HeroProceduralPalette,
+} from "./types";
 
 /**
  * Procedural backgrounds for the `procedural` hero background (part E).
@@ -48,16 +52,26 @@ function injectKeyframes() {
 }
 
 /** Resolve one palette entry against the active scheme. */
-function resolveColor(value: HeroPaletteColor, scheme: "light" | "dark"): string {
+function resolveColor(
+  value: HeroPaletteColor,
+  scheme: "light" | "dark",
+): string {
   return typeof value === "string" ? value : value[scheme];
 }
 
 /** Theme palette for the procedural backdrop. Plain strings stay
  * theme-agnostic; per-scheme pairs follow the active scheme. */
-function resolvePalette(palette?: HeroProceduralPalette, scheme: "light" | "dark" = "dark") {
+function resolvePalette(
+  palette?: HeroProceduralPalette,
+  scheme: "light" | "dark" = "dark",
+) {
   return {
-    primary: palette?.primary ? resolveColor(palette.primary, scheme) : "var(--primary)",
-    secondary: palette?.secondary ? resolveColor(palette.secondary, scheme) : "oklch(0.62 0.19 259)",
+    primary: palette?.primary
+      ? resolveColor(palette.primary, scheme)
+      : "var(--primary)",
+    secondary: palette?.secondary
+      ? resolveColor(palette.secondary, scheme)
+      : "oklch(0.62 0.19 259)",
   };
 }
 
@@ -66,7 +80,7 @@ function resolvePalette(palette?: HeroProceduralPalette, scheme: "light" | "dark
  * palette (= today's shipped look); once mounted, the correct scheme is
  * applied. Consuming the theme context also makes HeroProcedural re-render
  * on every toggle, so the backdrop re-resolves live. */
-function useScheme(): "light" | "dark" {
+export function useScheme(): "light" | "dark" {
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
   React.useEffect(() => setMounted(true), []);
@@ -99,7 +113,13 @@ const NOISE_FRAME_MS: Record<"slow" | "medium" | "fast", number> = {
 /** Peak alpha of a grain pixel — keeps the effect a subtle overlay. */
 const NOISE_MAX_ALPHA = 90;
 
-function HeroNoise({ speed, reducedMotion }: { speed: "slow" | "medium" | "fast"; reducedMotion: boolean }) {
+function HeroNoise({
+  speed,
+  reducedMotion,
+}: {
+  speed: "slow" | "medium" | "fast";
+  reducedMotion: boolean;
+}) {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
 
   React.useEffect(() => {
@@ -184,7 +204,9 @@ function ProceduralBlob({
       style={{
         ...style,
         background: color,
-        animation: reducedMotion ? undefined : `hero-blob-drift ${duration}ms ease-in-out infinite`,
+        animation: reducedMotion
+          ? undefined
+          : `hero-blob-drift ${duration}ms ease-in-out infinite`,
       }}
     />
   );
@@ -206,7 +228,12 @@ function HeroAurora({
   const [p, s] = [palette.primary, palette.secondary];
 
   return (
-    <div data-slot="hero-procedural" data-variant="aurora" aria-hidden className="absolute inset-0 overflow-hidden">
+    <div
+      data-slot="hero-procedural"
+      data-variant="aurora"
+      aria-hidden
+      className="absolute inset-0 overflow-hidden"
+    >
       <ProceduralBlob
         className="-left-1/4 -top-1/4 h-[150%] w-[150%]"
         color={p}
@@ -219,14 +246,20 @@ function HeroAurora({
         color={s}
         duration={duration}
         reducedMotion={reducedMotion}
-        style={{ opacity: 0.5, animationDelay: `-${Math.round(duration / 3)}ms` }}
+        style={{
+          opacity: 0.5,
+          animationDelay: `-${Math.round(duration / 3)}ms`,
+        }}
       />
       <ProceduralBlob
         className="left-1/3 -bottom-1/3 h-[120%] w-[120%]"
         color={p}
         duration={duration}
         reducedMotion={reducedMotion}
-        style={{ opacity: 0.4, animationDelay: `-${Math.round(duration / 2)}ms` }}
+        style={{
+          opacity: 0.4,
+          animationDelay: `-${Math.round(duration / 2)}ms`,
+        }}
       />
     </div>
   );
@@ -274,14 +307,20 @@ function HeroMeshGradient({
         color={s}
         duration={duration}
         reducedMotion={reducedMotion}
-        style={{ opacity: 0.5, animationDelay: `-${Math.round(duration / 4)}ms` }}
+        style={{
+          opacity: 0.5,
+          animationDelay: `-${Math.round(duration / 4)}ms`,
+        }}
       />
       <ProceduralBlob
         className="right-0 bottom-0 h-[110%] w-[70%]"
         color={p}
         duration={duration}
         reducedMotion={reducedMotion}
-        style={{ opacity: 0.5, animationDelay: `-${Math.round((3 * duration) / 4)}ms` }}
+        style={{
+          opacity: 0.5,
+          animationDelay: `-${Math.round((3 * duration) / 4)}ms`,
+        }}
       />
     </div>
   );
@@ -312,10 +351,22 @@ export function HeroProcedural({
 
   switch (effect) {
     case "aurora":
-      return <HeroAurora palette={colors} speed={speed} reducedMotion={reducedMotion} />;
+      return (
+        <HeroAurora
+          palette={colors}
+          speed={speed}
+          reducedMotion={reducedMotion}
+        />
+      );
 
     case "mesh-gradient":
-      return <HeroMeshGradient palette={colors} speed={speed} reducedMotion={reducedMotion} />;
+      return (
+        <HeroMeshGradient
+          palette={colors}
+          speed={speed}
+          reducedMotion={reducedMotion}
+        />
+      );
 
     case "noise":
       return <HeroNoise speed={speed} reducedMotion={reducedMotion} />;

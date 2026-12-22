@@ -116,7 +116,10 @@ function CopyrightLine({
  */
 function LinkColumn({ group }: { group: FooterLinkGroup }) {
   return (
-    <div data-slot="footer-link-group" className="flex flex-col gap-3 md:flex-1">
+    <div
+      data-slot="footer-link-group"
+      className="flex flex-col gap-3 md:flex-1"
+    >
       {group.title && (
         <Paragraph
           size="xs"
@@ -195,7 +198,26 @@ function FooterActions({ actions }: { actions?: FooterAction[] }) {
           variant="ghost"
           size="sm"
         >
-          <a href={action.href}>{action.label}</a>
+          <a
+            key={action.label}
+            href={action.href}
+            onClick={(e) => {
+              if (!action.href.startsWith("#")) return;
+              e.preventDefault();
+              const reduced = window.matchMedia(
+                "(prefers-reduced-motion: reduce)",
+              ).matches;
+              const behavior = reduced ? "auto" : "smooth";
+              const target = document.getElementById(action.href.slice(1));
+              if (target) {
+                target.scrollIntoView({ behavior, block: "start" });
+              } else {
+                window.scrollTo({ top: 0, behavior }); // fallback: page top
+              }
+            }}
+          >
+            {action.label}
+          </a>
         </Button>
       ))}
     </div>
@@ -357,7 +379,7 @@ export function Footer({
     <footer
       data-slot="footer"
       data-variant={variant}
-      className={cn("w-full border-t border-border py-6 md:py-8", className)}
+      className={cn("w-full border-t border-border py-4 md:py-6", className)}
     >
       <div className={cn(SECTION_CONTAINER)}>
         {variant === "minimal" ? (

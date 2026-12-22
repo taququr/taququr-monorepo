@@ -125,7 +125,7 @@ export function FaqSection({
                 key={`faq-${index}`}
                 value={`faq-${index}`}
                 data-slot="faq-item"
-                className="rounded-lg border border-border bg-card last:border-b"
+                className="rounded-lg border border-border bg-card last:border-b shadow-md"
               >
                 <AccordionTrigger
                   data-slot="faq-trigger"

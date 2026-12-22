@@ -36,8 +36,8 @@ export const sections: SectionConfigEntry[] = [
         type: "procedural",
         effect: "mesh-gradient",
         palette: {
-          primary: "#113355",
-          secondary: "#88bbff",
+          primary: { light: "oklch(0.45 0.13 250)", dark: "#113355" },
+          secondary: { light: "oklch(0.68 0.11 250)", dark: "#88bbff" },
         },
         speed: "fast",
       },
@@ -65,11 +65,7 @@ export const sections: SectionConfigEntry[] = [
           currency: "$",
           period: "/month",
           description: "For individuals getting started.",
-          features: [
-            "1 project",
-            "Basic analytics",
-            "Community support",
-          ],
+          features: ["1 project", "Basic analytics", "Community support"],
           cta: { label: "Get started", href: "#cta" },
         },
         {
@@ -153,7 +149,8 @@ export const sections: SectionConfigEntry[] = [
       variant: "email-capture",
       headline: "Reach out to us",
       subtext: "Placeholder tagline — replace me.",
-      privacyNote: "We do not spam, only gives what you opt in and what you want",
+      privacyNote:
+        "We do not spam, only gives what you opt in and what you want",
     },
   },
   // {

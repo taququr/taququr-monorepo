@@ -17,9 +17,13 @@ export type HeroSvgPattern = "blobs" | "waves" | "geometric" | "dots" | "grid";
 
 export type HeroProceduralEffect = "aurora" | "mesh-gradient" | "noise";
 
+/** A procedural palette color: a single theme-agnostic value, or per-scheme
+ * values so the backdrop follows the active theme. */
+export type HeroPaletteColor = string | { light: string; dark: string };
+
 export interface HeroProceduralPalette {
-  primary: string;
-  secondary: string;
+  primary: HeroPaletteColor;
+  secondary: HeroPaletteColor;
 }
 
 export type HeroInteractiveMode = "particles-2d" | "object-3d";
@@ -42,7 +46,7 @@ export type HeroBackground =
   | {
       type: "procedural";
       effect: HeroProceduralEffect;
-      palette?: { primary: string; secondary: string };
+      palette?: HeroProceduralPalette;
       speed?: "slow" | "medium" | "fast";
     }
   | {

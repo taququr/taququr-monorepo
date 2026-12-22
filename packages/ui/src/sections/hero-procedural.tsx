@@ -1,6 +1,7 @@
 import * as React from "react";
+import { useTheme } from "next-themes";
 import { cn } from "../lib/utils";
-import type { HeroProceduralEffect, HeroProceduralPalette } from "./types";
+import type { HeroPaletteColor, HeroProceduralEffect, HeroProceduralPalette } from "./types";
 
 /**
  * Procedural backgrounds for the `procedural` hero background (part E).
@@ -46,18 +47,32 @@ function injectKeyframes() {
   keyframesInjected = true;
 }
 
-/**
- * Resolve the two palette colors to concrete CSS values, falling back to
- * theme tokens when omitted.
- */
-function resolvePalette(palette?: HeroProceduralPalette): {
-  primary: string;
-  secondary: string;
-} {
+/** Resolve one palette entry against the active scheme. */
+function resolveColor(value: HeroPaletteColor, scheme: "light" | "dark"): string {
+  return typeof value === "string" ? value : value[scheme];
+}
+
+/** Theme palette for the procedural backdrop. Plain strings stay
+ * theme-agnostic; per-scheme pairs follow the active scheme. */
+function resolvePalette(palette?: HeroProceduralPalette, scheme: "light" | "dark" = "dark") {
   return {
-    primary: palette?.primary ?? "var(--primary)",
-    secondary: palette?.secondary ?? "oklch(0.62 0.19 259)",
+    primary: palette?.primary ? resolveColor(palette.primary, scheme) : "var(--primary)",
+    secondary: palette?.secondary ? resolveColor(palette.secondary, scheme) : "oklch(0.62 0.19 259)",
   };
+}
+
+/** Hydration-safe scheme resolution. `next-themes` leaves `resolvedTheme`
+ * undefined during SSR, so server + pre-mount renders fall back to the dark
+ * palette (= today's shipped look); once mounted, the correct scheme is
+ * applied. Consuming the theme context also makes HeroProcedural re-render
+ * on every toggle, so the backdrop re-resolves live. */
+function useScheme(): "light" | "dark" {
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
+  return mounted && (resolvedTheme === "dark" || resolvedTheme === "light")
+    ? resolvedTheme
+    : "dark";
 }
 
 /**
@@ -287,7 +302,8 @@ export function HeroProcedural({
   speed?: "slow" | "medium" | "fast";
   reducedMotion: boolean;
 }) {
-  const colors = resolvePalette(palette);
+  const scheme = useScheme();
+  const colors = resolvePalette(palette, scheme);
 
   // Inject the shared keyframes once for the lifetime of the page.
   React.useEffect(() => {

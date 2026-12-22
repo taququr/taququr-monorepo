@@ -47,45 +47,39 @@ function useScrolledPastHero(enabled: boolean): boolean {
 }
 
 /**
- * Highlights the nav link whose section is most visible in the viewport.
- *
- * Uses an IntersectionObserver over the sections referenced by `navLinks`
- * (matched by their `#id`). Sections that don't exist are simply ignored, so
- * the spy degrades gracefully as sections are added or removed.
+ * "Reached section" scroll spy: a nav link lights up only once the user has
+ * scrolled into its section — the last section whose top edge has crossed
+ * below the fixed header wins; nothing is lit while above all listed
+ * sections. rAF-throttled passive scroll listener; deterministic by
+ * construction (no IntersectionObserver ratio heuristic that anticipates
+ * the scroll).
  */
-function useScrollSpy(ids: string[]): string | null {
+function useReachedSection(sectionIds: string[], offset = 96): string | null {
   const [activeId, setActiveId] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    if (ids.length === 0) return;
-
-    const visibility: Record<string, number> = {};
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          visibility[entry.target.id] = entry.isIntersecting ? entry.intersectionRatio : 0;
-        });
-
-        let maxId: string | null = null;
-        let maxRatio = 0;
-        for (const [id, ratio] of Object.entries(visibility)) {
-          if (ratio > maxRatio) {
-            maxRatio = ratio;
-            maxId = id;
-          }
+    let raf = 0;
+    const update = () => {
+      let reached: string | null = null;
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= offset) {
+          reached = id; // last reached wins
         }
-        setActiveId((prev) => (prev === maxId ? prev : maxId));
-      },
-      { threshold: [0, 0.25, 0.5, 0.75, 1] },
-    );
-
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    }
-
-    return () => observer.disconnect();
-  }, [ids]);
+      }
+      setActiveId((prev) => (prev === reached ? prev : reached));
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    update(); // initial state on mount
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [sectionIds, offset]);
 
   return activeId;
 }
@@ -460,7 +454,7 @@ export function Header({ config, className }: { config: HeaderConfig; className?
   const { variant, roundness, transparency } = config.desktop;
 
   const navIds = React.useMemo(() => navLinks.map((l) => l.href.replace("#", "")).filter(Boolean), [navLinks]);
-  const activeId = useScrollSpy(navIds);
+  const activeId = useReachedSection(navIds);
 
   const isTranslucent = variant === "floating-card" || transparency === "transparent" || transparency === "low";
   const scrolledPastHero = useScrolledPastHero(isTranslucent);

@@ -12,8 +12,8 @@ import type { HeaderConfig } from "@taququr/ui";
 export const headerConfig: HeaderConfig = {
   logo: { name: "Taququr", href: "#top" },
   navLinks: [
-    { label: "Features", href: "#features" },
     { label: "Pricing", href: "#pricing" },
+    { label: "FaQs", href: "#faq" },
   ],
   actions: [{ label: "Get started", href: "#cta", variant: "default" }],
   showThemeToggle: true,

@@ -1,5 +1,7 @@
 import type { HeaderConfig } from "@taququr/ui";
 
+import { siteConfig } from "@/config/site";
+
 /**
  * Header config (chrome).
  *
@@ -10,11 +12,8 @@ import type { HeaderConfig } from "@taququr/ui";
  * Swap the values below to restyle the whole header.
  */
 export const headerConfig: HeaderConfig = {
-  logo: { name: "Taququr", href: "#top" },
-  navLinks: [
-    { label: "Pricing", href: "#pricing" },
-    { label: "FaQs", href: "#faq" },
-  ],
+  logo: { name: "Taququr", href: "#top" }, // branding literal — stays (decision 2)
+  navLinks: siteConfig.nav,
   actions: [{ label: "Get started", href: "#cta", variant: "default" }],
   showThemeToggle: true,
   desktop: { variant: "bar-contained", transparency: "opaque" },

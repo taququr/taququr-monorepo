@@ -6,7 +6,7 @@ import { Footer, Header, Toaster } from "@taququr/ui";
 
 import { headerConfig } from "@/config/header";
 import { footerConfig } from "@/config/footer";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/config/seo";
+import { siteConfig } from "@/config/site";
 import { ThemeProvider } from "@/components/theme-provider";
 
 import "./globals.css";
@@ -22,15 +22,15 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: "Taququr Landing Page",
-  description: SITE_DESCRIPTION,
+  metadataBase: new URL(siteConfig.identity.url),
+  title: siteConfig.identity.name,
+  description: siteConfig.identity.description,
   keywords: ["landing page", "taququr", "minimalist", "multi theme"],
   openGraph: {
-    title: "Taququr Landing Page",
-    description: SITE_DESCRIPTION,
-    url: SITE_URL,
-    siteName: SITE_NAME,
+    title: siteConfig.identity.name,
+    description: siteConfig.identity.description,
+    url: siteConfig.identity.url,
+    siteName: siteConfig.identity.name,
     locale: "en_US",
     type: "website",
     // images: — added with the OG asset in Task 12.2
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   // twitter: {
   //   card: "summary_large_image",
   //   title: "PLACEHOLDER — twitter title",
-  //   description: SITE_DESCRIPTION,
+  //   description: siteConfig.identity.description,
   //   // creator/site handles once known
   // },
   alternates: { canonical: "/" },
@@ -48,10 +48,10 @@ export const metadata: Metadata = {
 const productJsonLd = {
   "@context": "https://schema.org",
   "@type": "Product",
-  name: SITE_NAME,
-  description: SITE_DESCRIPTION,
-  url: SITE_URL,
-  brand: { "@type": "Organization", name: SITE_NAME },
+  name: siteConfig.identity.name,
+  description: siteConfig.identity.description,
+  url: siteConfig.identity.url,
+  brand: { "@type": "Organization", name: siteConfig.identity.name },
   // offers: {
   //   "@type": "Offer",
   //   price: "0",

@@ -1,5 +1,7 @@
 import type { FooterConfig } from "@taququr/ui";
 
+import { siteConfig } from "@/config/site";
+
 /**
  * Footer config (chrome).
  *
@@ -12,37 +14,9 @@ import type { FooterConfig } from "@taququr/ui";
  */
 export const footerConfig: FooterConfig = {
   variant: "minimal",
-  brand: { name: "Taququr", href: "#top" },
-  socials: [{ icon: "github", label: "GitHub", href: "#" }],
+  brand: { name: "Taququr", href: "#top" }, // branding literal — stays (decision 2)
+  socials: siteConfig.socials,
+  // linkGroups: siteConfig.footerLinkGroups, // uncomment with variant: "sitemap"
   actions: [{ label: "Back to top", href: "#top" }],
   copyright: { text: "© 2026 Taququr", year: 2026 },
-  // variant: "sitemap",
-  // linkGroups: [
-  //   {
-  //     title: "bignavone",
-  //     links: [
-  //       {
-  //         label: "navone",
-  //         href: "#oneone",
-  //       },
-  //       {
-  //         label: "navtwo",
-  //         href: "#twoone",
-  //       },
-  //     ],
-  //   },
-  //   {
-  //     title: "bignavtwo",
-  //     links: [
-  //       {
-  //         label: "navone",
-  //         href: "#twoone",
-  //       },
-  //       {
-  //         label: "navtwo",
-  //         href: "#twotwo",
-  //       },
-  //     ],
-  //   },
-  // ],
 };

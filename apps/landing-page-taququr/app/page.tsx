@@ -1,9 +1,9 @@
 import { sectionRegistry } from "@/components/sections";
 import { validateSections } from "@/lib/validate-sections";
-import { sections } from "@/config/site";
+import { siteConfig } from "@/config/site";
 
 // Enforce the required structure (hero first, cta last) in development.
-validateSections(sections);
+validateSections(siteConfig.sections);
 
 /**
  * Page renderer.
@@ -17,7 +17,7 @@ export default function Home() {
   return (
     <main className="flex flex-1 flex-col">
       <div id="top" />
-      {sections.map((entry, i) => {
+      {siteConfig.sections.map((entry, i) => {
         const Section = sectionRegistry[entry.content.type];
 
         // Safety net for anything that slips past the type checker: warn

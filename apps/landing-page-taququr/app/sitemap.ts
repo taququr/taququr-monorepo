@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 
-import { SITE_URL } from "@/config/seo";
+import { siteConfig } from "@/config/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
-      url: SITE_URL,
+      url: siteConfig.identity.url,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 1,

@@ -208,7 +208,7 @@ function EmailCaptureCta({ content }: { content: EmailCaptureCtaContent }) {
 
       <div aria-live="polite" role="status" className="empty:hidden text-sm">
         {status === "success" && (
-          <p className="text-emerald-600 dark:text-emerald-400">Thanks! You&apos;re on the list.</p>
+          <p className="text-emerald-700 dark:text-emerald-400">Thanks! You&apos;re on the list.</p>
         )}
       </div>
 

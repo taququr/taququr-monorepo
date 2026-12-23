@@ -210,7 +210,7 @@ function NavLinks({ navLinks, activeId }: { navLinks: HeaderNavLink[]; activeId:
             href={link.href}
             aria-current={isActive ? "true" : undefined}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-sm transition-colors",
+              "rounded-lg px-3 py-1.5 text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
               isActive
                 ? "bg-secondary text-secondary-foreground"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -327,8 +327,6 @@ function MobileMenu({ config, activeId }: { config: HeaderConfig; activeId: stri
             <motion.div
               ref={panelRef}
               tabIndex={-1}
-              role="dialog"
-              aria-modal="true"
               aria-label="Mobile menu"
               className={panel}
               {...panelMotion}
@@ -350,7 +348,7 @@ function MobileMenu({ config, activeId }: { config: HeaderConfig; activeId: stri
                       href={link.href}
                       onClick={close}
                       className={cn(
-                        "rounded-lg px-3 py-2 text-sm transition-colors border-b",
+                        "rounded-lg px-3 py-2 text-sm transition-colors border-b outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
                         isActive ? "bg-secondary text-secondary-foreground" : "text-foreground hover:bg-muted",
                       )}
                     >

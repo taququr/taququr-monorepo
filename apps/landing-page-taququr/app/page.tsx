@@ -15,7 +15,7 @@ validateSections(siteConfig.sections);
  */
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col">
+    <main id="main" className="flex flex-1 flex-col">
       <div id="top" />
       {siteConfig.sections.map((entry, i) => {
         const Section = sectionRegistry[entry.content.type];

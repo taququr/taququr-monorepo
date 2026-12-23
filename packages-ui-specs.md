@@ -73,7 +73,9 @@ Config-driven page sections. Body sections render from `config.sections` via the
 
 - Chrome — rendered from the page layout, not from `config.sections`.
 - Markup: `<header data-slot="header" data-variant={variant} className="fixed inset-x-0 top-0 z-50">`.
-- Mobile a11y: body-scroll lock; outside-click / `Esc` close; focus moves into panel on open, restored to trigger on close; honors `prefers-reduced-motion`.
+- Mobile a11y: the panel is a plain disclosure (WAI-APG) — `aria-expanded` on the trigger, no `role="dialog"` / `aria-modal`; body-scroll lock; outside-click / `Esc` close; focus moves into panel on open, restored to trigger on close; honors `prefers-reduced-motion`.
+- Nav links (desktop + mobile) carry explicit focus-visible rings — `outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50`, matching `Button` / `Input`.
+- Skip link: the root layout renders a `Skip to content` link as the first child of `<body>`, targeting `#main` (the page's `<main>` element).
 - Scroll-spy (IntersectionObserver) highlights the active nav link; missing anchor targets are ignored.
 - `bar-full` spans full viewport; `bar-contained`, `border-only`, `bar-centered` constrain to `max-w-7xl`.
 
@@ -135,6 +137,7 @@ Config-driven page sections. Body sections render from `config.sections` via the
 - Markup: `<section id="cta" data-slot="section-cta" data-variant={variant}>` — bordered top, `bg-muted/50`, `py-12 md:py-16`; content container capped by the shared `SECTION_CONTAINER` recipe (`max-w-7xl`), inner content column `max-w-3xl` centered.
 - `mainstream`: primary CTA is an `asChild` link; stacks on mobile, row from `sm`.
 - `email-capture`: **UI-only** client-side validation (no network call); idle → submitting → success/error via `aria-live`. The simulated submit handler is the seam for the real endpoint.
+- Success-state color: `text-emerald-700` (light) / `text-emerald-400` (dark) — emerald-600 on light `bg-muted/50` measures 3.51:1, below WCAG AA normal-text 4.5:1; emerald-700 reaches 5.14:1, and dark emerald-400 (8.87:1) is unchanged (plan 11.6 · decision 7).
 - `contact`: each method renders as an `asChild` button (`mailto:` / `tel:` / https) with its optional lucide icon.
 - Present in the section registry and in `config/site.ts` — variant selectable from config.
 

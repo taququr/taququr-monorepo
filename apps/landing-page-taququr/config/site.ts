@@ -72,15 +72,33 @@ export const siteConfig: SiteConfig = {
         //   backgroundColor: "#113355",
         //   opacity: 0.25,
         // },
+        // background: {
+        //   type: "procedural",
+        //   effect: "mesh-gradient",
+        //   palette: {
+        //     primary: { light: "oklch(0.45 0.13 250)", dark: "#113355" },
+        //     secondary: { light: "oklch(0.68 0.11 250)", dark: "#88bbff" },
+        //   },
+        //   speed: "fast",
+        // },
         background: {
           type: "procedural",
-          effect: "mesh-gradient",
+          effect: "aurora",
           palette: {
             primary: { light: "oklch(0.45 0.13 250)", dark: "#113355" },
             secondary: { light: "oklch(0.68 0.11 250)", dark: "#88bbff" },
           },
-          speed: "fast",
+          speed: "medium",
         },
+        // background: {
+        //   type: "procedural",
+        //   effect: "noise",
+        //   palette: {
+        //     primary: { light: "oklch(0.45 0.13 250)", dark: "#113355" },
+        //     secondary: { light: "oklch(0.68 0.11 250)", dark: "#88bbff" },
+        //   },
+        //   speed: "medium",
+        // },
         slogan: {
           badge: "New",
           headline: "Placeholder headline — replace me.",

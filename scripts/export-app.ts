@@ -5,7 +5,8 @@ import * as path from "path";
  * Automated Handover Script for Turborepo Apps
  *
  * This script flattens a monorepo app into a standalone folder,
- * injecting local config packages and resolving dependencies.
+ * injecting local config packages, vendoring @taququr/ui, and
+ * copying the registry .npmrc only when registry-scoped deps remain.
  */
 
 async function exportApp(appName: string) {
@@ -88,11 +89,54 @@ async function exportApp(appName: string) {
     }
   }
 
-  // 5. Copy registry configuration if it exists
-  const npmrcPath = path.join(rootDir, ".npmrc");
-  if (fs.existsSync(npmrcPath)) {
-    console.log("📄 Copying .npmrc for authentication...");
-    fs.copyFileSync(npmrcPath, path.join(targetDir, ".npmrc"));
+  // 5. Vendor @taququr/ui so the export installs with no registry access
+  const uiPkgName = "@taququr/ui";
+  const uiSrcDir = path.join(rootDir, "packages", "ui");
+  const targetPkgJsonPath = path.join(targetDir, "package.json");
+
+  let pkgJson: any = null;
+  if (fs.existsSync(targetPkgJsonPath)) {
+    pkgJson = JSON.parse(fs.readFileSync(targetPkgJsonPath, "utf-8"));
+  }
+
+  const hasUiDep = Boolean(
+    pkgJson &&
+      ((pkgJson.dependencies && pkgJson.dependencies[uiPkgName]) ||
+        (pkgJson.devDependencies && pkgJson.devDependencies[uiPkgName])),
+  );
+
+  if (hasUiDep) {
+    const uiDistDir = path.join(uiSrcDir, "dist");
+    if (!fs.existsSync(uiDistDir)) {
+      console.error(
+        `❌ Error: ui build output not found: ${uiDistDir} — run "cd packages/ui && bun run build" before exporting`,
+      );
+      process.exit(1);
+    }
+
+    console.log("📦 Vendoring @taququr/ui...");
+    const vendorDir = path.join(targetDir, "vendor", "taququr-ui");
+    // Build/lint tooling at the ui package root (tsup config, eslint config,
+    // tsconfig) references the devDependencies stripped below — shipping them
+    // would leave broken references in the handover, and tsup.config.ts fails
+    // the export's type-check (the exported app's tsconfig includes **/*.ts).
+    const vendorRootExcludes = new Set(["tsup.config.ts", "eslint.config.mjs", "tsconfig.json"]);
+    fs.cpSync(uiSrcDir, vendorDir, {
+      recursive: true,
+      filter: (src) =>
+        !src.includes("node_modules") &&
+        !src.includes(".git") &&
+        !src.includes(".turbo") &&
+        !vendorRootExcludes.has(path.basename(src)),
+    });
+
+    // Strip devDependencies: they include @taququr/* config packages that
+    // would drag the registry back into an otherwise registry-free export.
+    // main/module/types/exports/files are kept — they drive resolution.
+    const vendoredPkgJsonPath = path.join(vendorDir, "package.json");
+    const vendoredPkgJson = JSON.parse(fs.readFileSync(vendoredPkgJsonPath, "utf-8"));
+    delete vendoredPkgJson.devDependencies;
+    fs.writeFileSync(vendoredPkgJsonPath, JSON.stringify(vendoredPkgJson, null, 2));
   }
 
   // 6. Rewrite Config Files in Target App
@@ -122,12 +166,8 @@ async function exportApp(appName: string) {
     console.log(`   ✅ Updated tsconfig.json`);
   }
 
-  // 6. Update package.json in Target
-  const targetPkgJsonPath = path.join(targetDir, "package.json");
-  if (fs.existsSync(targetPkgJsonPath)) {
-    let pkgJsonRaw = fs.readFileSync(targetPkgJsonPath, "utf-8");
-    let pkgJson = JSON.parse(pkgJsonRaw);
-
+  // 7. Update package.json in Target
+  if (pkgJson) {
     // Remove @taququr/* dependencies only if they are part of our config injection
     const pkgNamesToRemove = configMapping.map((m: any) => m.packageJsonName);
     const cleanDeps = (deps: any) => {
@@ -141,6 +181,16 @@ async function exportApp(appName: string) {
 
     cleanDeps(pkgJson.dependencies);
     cleanDeps(pkgJson.devDependencies);
+
+    // Point @taququr/ui at the vendored copy so the export needs no registry
+    if (hasUiDep) {
+      if (pkgJson.dependencies && pkgJson.dependencies[uiPkgName]) {
+        pkgJson.dependencies[uiPkgName] = "file:./vendor/taququr-ui";
+      }
+      if (pkgJson.devDependencies && pkgJson.devDependencies[uiPkgName]) {
+        pkgJson.devDependencies[uiPkgName] = "file:./vendor/taququr-ui";
+      }
+    }
 
     // Add the required dependencies from config packages into dependencies, 
     // but only if they aren't already listed in either dependencies or devDependencies.
@@ -160,6 +210,24 @@ async function exportApp(appName: string) {
 
     fs.writeFileSync(targetPkgJsonPath, JSON.stringify(pkgJson, null, 2));
     console.log("✅ Updated package.json with required dependencies");
+  }
+
+  // 8. Copy registry configuration only if the export still resolves
+  //    registry-scoped deps (the .npmrc carries auth material and must not
+  //    ship when everything resolves locally, e.g. the vendored ui)
+  const npmrcPath = path.join(rootDir, ".npmrc");
+  if (pkgJson) {
+    const allDeps: Record<string, string> = {
+      ...pkgJson.dependencies,
+      ...pkgJson.devDependencies,
+    };
+    const hasRegistryDeps = Object.entries(allDeps).some(
+      ([name, spec]) => name.startsWith("@taququr/") && !String(spec).startsWith("file:"),
+    );
+    if (hasRegistryDeps && fs.existsSync(npmrcPath)) {
+      console.log("📄 Copying .npmrc for authentication...");
+      fs.copyFileSync(npmrcPath, path.join(targetDir, ".npmrc"));
+    }
   }
 
   console.log(`\n🎉 Export complete!`);

@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Taququr Landing Page
 
-## Getting Started
+A showcase landing page website about Taququr and its services — a single,
+config-driven page. All copy and page sections live in `config/` files, so
+content edits never require touching components.
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Next.js 16** (App Router) with **React 19**
+- **Bun** — runtime and package manager (pinned to `bun@1.4.0`)
+- **Tailwind CSS 4**
+- **next-themes** — light/dark theme support
+- **@taququr/ui** — shared UI component library from this monorepo
+- **framer-motion** — animations used by the UI sections
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Commands
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Install dependencies once with `bun install`, then run any of these from
+this folder (`apps/landing-page-taququr`):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+| --- | --- |
+| `bun run dev` | Start the dev server with Turbopack (http://localhost:3000) |
+| `bun run build` | Create a production build |
+| `bun run start` | Serve the production build |
+| `bun run lint` | Lint the codebase (zero warnings allowed) |
+| `bun run check-types` | Type-check with TypeScript (no files emitted) |
 
-## Learn More
+## Editing content
 
-To learn more about Next.js, take a look at the following resources:
+Content lives in three config files:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `config/site.ts` — site identity (name, description, URL), navigation
+  links, social links, footer link groups, and the page sections in render
+  order.
+- `config/header.ts` — header layout and branding.
+- `config/footer.ts` — footer layout, socials, and actions.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Placeholder strings follow the marker convention
+`Placeholder … — replace me.` — search the config files for `replace me` to
+find every string that still needs real copy. Data-level defaults (plan card
+names/prices, FAQ entries, nav labels, social hrefs) are intentionally
+unmarked; review them at handover.
+
+Section order is constrained: the first section must be `hero` and the last
+must be `cta` (enforced in development by `lib/validate-sections.ts`).
+
+For the full setup-and-editing guide, see [`self-setup.md`](./self-setup.md)
+in this folder.
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Import this project into Vercel — from the handover folder, or from the
+   monorepo with the root directory set to `apps/landing-page-taququr`.
+2. Vercel auto-detects the Next.js framework — accept the default build
+   settings (`bun run build` / `next start`).
+3. Deploy. **No environment variables are required**: this app has no API
+   routes, ships no `.env` files, and depends on no external services (the
+   `resend` email dependency was removed during handover prep).

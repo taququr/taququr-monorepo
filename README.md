@@ -45,11 +45,12 @@ The project follows the standard Turborepo workspace layout:
 ```
 taququr-monorepo/
 ├── apps/
-│ └── portfolio/ # The main Next.js portfolio application
+│ ├── portfolio-taququr/ # The main Next.js portfolio application
+│ └── landing-page-taququr/ # Showcase landing page website about Taququr and its services
 ├── packages/
 │ ├── ui/ # Shared shadcn/ui components & primitives
-│ ├── config/ # Shared ESLint, Tailwind, and TS configurations
-│ └── utils/ # Shared helper functions and logic
+│ ├── eslint-config/ # Shared ESLint configurations
+│ └── typescript-config/ # Shared TypeScript configurations
 ├── turbo.json # Turborepo configuration
 ├── package.json # Root workspace dependencies
 └── ...

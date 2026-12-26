@@ -12,9 +12,8 @@
     },
     "apps/landing-page-taququr": {
       "name": "landing-page-taququr",
-      "version": "0.1.0",
+      "version": "0.1.6",
       "dependencies": {
-        "@hookform/resolvers": "^5.2.2",
         "@taququr/eslint-config": "workspace:*",
         "@taququr/typescript-config": "workspace:*",
         "@taququr/ui": "*",
@@ -25,8 +24,6 @@
         "nextjs-toploader": "^3.9.17",
         "react": "19.3.0",
         "react-dom": "19.3.0",
-        "resend": "^6.12.3",
-        "styled-components": "6",
         "tw-animate-css": "^1.4.0",
       },
       "devDependencies": {
@@ -101,7 +98,7 @@
     },
     "packages/ui": {
       "name": "@taququr/ui",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
